@@ -1,7 +1,7 @@
 // Gatos Corp · Lienzo y proyección isométrica
 // ---------- dibujo isométrico ----------
 const C = $('lienzo'), XM = C.getContext('2d'); let X = XM;
-const IMG = { pj:new Image(), mon:new Image() }; IMG.pj.src = 'img/personajes.webp'; IMG.mon.src = 'img/moneda.png';
+const IMG = { pj:new Image(), mon:new Image() }; IMG.pj.src = 'img/gatos.webp'; IMG.mon.src = 'img/moneda.png';
 const NREF = 11, KR = NREF / 8, LINEA = '#5a3d2b';
 let N = NREF, K = KR;   // tamaño de la sala que se ve (la oficina crece al ampliarla)
 const TAM_OFI = [4, 6, 8, 11];

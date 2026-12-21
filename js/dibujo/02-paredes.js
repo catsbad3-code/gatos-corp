@@ -73,6 +73,17 @@ function hornear(p, cerrado){
   }
   X = XM;
 }
+// cuadro con dibujo; punto(u, v) da un lugar dentro del cuadro (u de lado a lado, v de abajo hacia arriba)
+function cuadro(lado, a, b, z0, z1, tipo){
+  const punto = (u, v) => { const t = (a + (b - a) * u) * K, z = z0 + (z1 - z0) * v; return lado === 'I' ? P(0, t, z) : P(t, 0, z); };
+  const zona = (u0, u1, v0, v1, col, borde) => poli([punto(u0, v0), punto(u1, v0), punto(u1, v1), punto(u0, v1)], col, !!borde);
+  const linea = (pts, col, g = 2) => { X.strokeStyle = col; X.lineWidth = g; X.lineJoin = 'round'; X.beginPath(); pts.forEach((q, k) => k ? X.lineTo(...punto(...q)) : X.moveTo(...punto(...q))); X.stroke(); };
+  zona(0, 1, 0, 1, '#c48a50', true); zona(0.06, 0.94, 0.09, 0.91, tipo === 'gato' ? '#f7d774' : tipo === 'pez' ? '#bfe6f5' : '#fffdf6');
+  if (tipo === 'barras'){ [0.3, 0.45, 0.38, 0.62, 0.74].forEach((h, k) => zona(0.14 + k * 0.15, 0.25 + k * 0.15, 0.17, h, ['#5a9ad6', '#f2c14e', '#e06a5a', '#6abf7a', '#b48ad6'][k])); linea([[0.18, 0.45], [0.35, 0.6], [0.5, 0.52], [0.65, 0.74], [0.82, 0.84]], '#d04a5e'); }
+  if (tipo === 'lista') for (let k = 0; k < 4; k++){ zona(0.14, 0.22, 0.7 - k * 0.17, 0.8 - k * 0.17, ['#6abf7a', '#6abf7a', '#f2c14e', '#e06a5a'][k]); linea([[0.3, 0.75 - k * 0.17], [0.85 - (k % 2) * 0.15, 0.75 - k * 0.17]], '#9aa7b0'); }
+  if (tipo === 'gato'){ poli([[0.26, 0.2], [0.2, 0.45], [0.24, 0.85], [0.4, 0.68], [0.6, 0.68], [0.76, 0.85], [0.8, 0.45], [0.74, 0.2]].map(q => punto(...q)), '#d8394a'); [[0.38, 0.45], [0.62, 0.45]].forEach(([u, v]) => { const [x, y] = punto(u, v), r = G.V * 0.09; X.fillStyle = '#fff3dc'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); linea([[u - 0.05, v], [u + 0.05, v]], '#222', 1.2); linea([[u, v - 0.09], [u, v + 0.09]], '#222', 1.2); }); }
+  if (tipo === 'pez') poli([[0.16, 0.5], [0.35, 0.72], [0.6, 0.6], [0.82, 0.78], [0.78, 0.5], [0.82, 0.24], [0.6, 0.4], [0.35, 0.28]].map(q => punto(...q)), '#ff9a5a');
+}
 function decorarParedes(id, c){
   const pI = (a, b, z0, z1, col) => enParedI(a * K, b * K, z0, z1, col), pD = (a, b, z0, z1, col) => enParedD(a * K, b * K, z0, z1, col), vD = (a, b) => ventanaD(a * K, b * K);
   const V = G.V, WH = V * 2.6;
@@ -81,21 +92,21 @@ function decorarParedes(id, c){
     if (manchas > 0){ c.globalAlpha = manchas * 0.75; [[1.2, 1.4, 0.9], [4.5, 1.9, 0.7], [6.6, 1.2, 1.1]].forEach(([a, z, s]) => poli([Q(a, 0, WH - V * 0.1), Q(a + s, 0, WH - V * 0.1), Q(a + s * 0.7, 0, WH - V * z), Q(a + s * 0.3, 0, WH - V * (z + 0.4))], '#c7a77c', false)); [[2, 1.6, 0.8], [5.5, 1.2, 1]].forEach(([a, z, s]) => poli([Q(0, a, WH - V * 0.1), Q(0, a + s, WH - V * 0.1), Q(0, a + s * 0.6, WH - V * z), Q(0, a + s * 0.2, WH - V * (z + 0.5))], '#bf9e72', false)); c.globalAlpha = 1; }
     vD(5, 7);
   } else if (id === 'oficina'){
-    if (nv('amp') >= 2){ pI(0.9, 3.5, V * 0.85, V * 2.15, '#2b2f3a'); pI(1.0, 3.4, V * 0.95, V * 2.05, '#141a24'); pI(4.2, 5.6, V * 1.0, V * 1.9, '#fff8e8'); } else if (nv('amp') === 1) pI(2.5, 5.0, V * 1.0, V * 1.9, '#fff8e8'); vD(4.8, 7);
+    if (nv('amp') >= 2){ pI(0.9, 3.5, V * 0.85, V * 2.15, '#2b2f3a'); pI(1.0, 3.4, V * 0.95, V * 2.05, '#141a24'); cuadro('I', 4.2, 5.6, V * 1.0, V * 1.9, 'gato'); } else if (nv('amp') === 1) cuadro('I', 2.5, 5.0, V * 1.0, V * 1.9, 'barras'); vD(4.8, 7);
   } else if (id === 'cafe'){
-    vD(5.2, 7.4); for (let k = 0; k < 6; k++) pD(0.8 + k * 0.7, 1.45 + k * 0.7, V * 0.75, V * 1.3, k % 2 ? '#ffffff' : '#bfe3f0'); pI(2, 3.4, V * 1.2, V * 1.9, '#fff3d6');
+    vD(5.2, 7.4); for (let k = 0; k < 6; k++) pD(0.8 + k * 0.7, 1.45 + k * 0.7, V * 0.75, V * 1.3, k % 2 ? '#ffffff' : '#bfe3f0'); cuadro('I', 2, 3.4, V * 1.2, V * 1.9, 'pez');
     const [x, y] = Q(0, 5.4, V * 1.7); c.fillStyle = '#fff'; c.strokeStyle = LINEA; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, G.tw * 0.32, G.tw * 0.36, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - G.tw * 0.22); c.moveTo(x, y); c.lineTo(x + G.tw * 0.15, y + 2); c.stroke();
   } else if (id === 'enfer'){
     vD(5, 7); pD(1.4, 2.6, V * 1.2, V * 2.2, '#ffffff'); pD(1.85, 2.15, V * 1.35, V * 2.05, '#e0566a'); pD(1.55, 2.45, V * 1.55, V * 1.85, '#e0566a');
     pI(3.2, 4.6, V * 1.1, V * 1.9, '#eaf6ff'); poli([Q(0, 3.3, V * 1.5), Q(0, 3.7, V * 1.5), Q(0, 3.85, V * 1.75), Q(0, 4.0, V * 1.3), Q(0, 4.15, V * 1.5), Q(0, 4.5, V * 1.5)], null, true);
   } else if (id === 'juntas'){
-    pI(1.2, 2.4, V * 1.1, V * 1.9, '#ffffff'); pI(2.8, 4, V * 1.1, V * 1.9, '#ffffff'); vD(5, 7);
-    if (nv('proy')){ pD(1.2, 3.8, V * 0.8, V * 2.2, '#fbfbfb'); poli([Q(1.6, 0, V * 1.1), Q(2.2, 0, V * 1.5), Q(2.8, 0, V * 1.3), Q(3.4, 0, V * 1.9)], null); }
-    else pD(2, 3.6, V * 1.0, V * 2.0, '#ffffff');
+    cuadro('I', 1.2, 2.4, V * 1.1, V * 1.9, 'lista'); cuadro('I', 2.8, 4, V * 1.1, V * 1.9, 'gato'); vD(5, 7);
+    if (nv('proy')){ cuadro('D', 1.2, 3.8, V * 0.8, V * 2.2, 'barras'); }
+    else cuadro('D', 2, 3.6, V * 1.0, V * 2.0, 'lista');
   } else if (id === 'server'){
-    for (let k = 0; k < Math.min(3, nv('frio')); k++) pD(1 + k * 2.2, 2.6 + k * 2.2, V * 1.6, V * 2.2, '#e9eef5');
+    for (let k = 0; k < Math.min(3, nv('frio')); k++) { const a = 1 + k * 2.2; pD(a, a + 1.6, V * 1.6, V * 2.2, '#e9eef5'); for (let q = 0; q < 3; q++) enParedD((a + 0.15) * K, (a + 1.45) * K, V * (1.67 + q * 0.09), V * (1.71 + q * 0.09), '#9fb0c4'); }
     pI(5, 6.2, V * 1.2, V * 2.0, '#2c3655');
   } else if (id === 'ejec'){
-    vD(5, 7); pI(1, 2.2, V * 1.2, V * 2.0, '#f8e7c7'); pI(2.6, 3.8, V * 1.2, V * 2.0, '#f8e7c7');
+    vD(5, 7); cuadro('I', 1, 2.2, V * 1.2, V * 2.0, 'gato'); cuadro('I', 2.6, 3.8, V * 1.2, V * 2.0, 'barras');
   }
 }

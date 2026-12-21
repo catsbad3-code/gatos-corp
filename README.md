@@ -23,7 +23,7 @@ La moneda del juego es **$BCT**. El saldo vive en el navegador (localStorage). L
 |---|---|
 | `index.html` | La página: solo el HTML y la lista de scripts |
 | `css/estilos.css` | Todos los estilos |
-| `img/` | `personajes.webp` (sprites de los gatos, de Riftborn) y `moneda.png` ($BCT) |
+| `img/` | `gatos.webp` (los gatos de la empresa: 10 personajes × 6 poses, el jefe es el gato rojo) y `moneda.png` ($BCT) |
 | `js/nucleo/` | Utilidades, datos (pisos, empleados, mejoras), cálculos de la empresa y misiones |
 | `js/dibujo/` | Vista isométrica, paredes, muebles, gatos, escena, caminar y dibujar cada fotograma |
 | `js/negocio/` | Mercado, órdenes, día de pago, junta, asuntos del jefe y ánimo de los gatos |

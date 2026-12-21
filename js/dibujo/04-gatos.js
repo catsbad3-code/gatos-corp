@@ -1,12 +1,16 @@
 // Gatos Corp · Sprites y lista de gatos de cada piso
 // ---------- gatos ----------
 const gatos = [];
-function pintarGato(c, fila, f, i, j, flip, z = 0){
+// img/gatos.webp: una fila por personaje y 6 poses; todas miran a la izquierda y se voltean para la derecha
+const GATO = { jefe:0, naranja:1, gris:2, azul:3, limpia:4, cocina:5, enfermera:6, analista:7, tecnico:8, gestor:9 };
+const POSE = { frente:0, frenteAnda:1, frenteSienta:2, espalda:3, espaldaAnda:4, espaldaSienta:5 };
+const SP = { an:264, al:304, x:132, y:272, alto:268 };   // tamaño de cada casilla, punto de apoyo y altura del gato
+function pintarGato(c, pose, i, j, flip, z = 0, paso = 0){
   if (!IMG.pj.naturalWidth) return;
-  const [x, y] = P(i, j, z), alto = G.tw * 1.25, s = alto / 112;
-  X.fillStyle = '#00000026'; X.beginPath(); X.ellipse(x, y, G.tw * 0.28, G.tw * 0.1, 0, 0, 7); X.fill();
-  X.save(); X.translate(Math.round(x), Math.round(y)); if (flip) X.scale(-1, 1);
-  X.drawImage(IMG.pj, (c % 2) * 384 + f * 96, Math.floor(c / 2) * 512 + fila * 128, 96, 128, -48 * s, -126 * s, 96 * s, 128 * s); X.restore();
+  const [x, y] = P(i, j, z), s = G.tw * 1.3 / SP.alto, sentado = pose === POSE.frenteSienta || pose === POSE.espaldaSienta;
+  if (!sentado){ X.fillStyle = '#00000026'; X.beginPath(); X.ellipse(x, y, G.tw * 0.28, G.tw * 0.1, 0, 0, 7); X.fill(); }
+  X.save(); X.translate(x, y - Math.abs(paso) * G.tw * 0.04); X.rotate(paso * 0.05); if (flip) X.scale(-1, 1);
+  X.drawImage(IMG.pj, pose * SP.an, c * SP.al, SP.an, SP.al, -SP.x * s, -SP.y * s, SP.an * s, SP.al * s); X.restore();
 }
 function bocadillo(i, j, t, z = 0){
   const [x, y] = P(i, j, z), by = y - G.tw * 1.45; X.font = '700 13px Fredoka,sans-serif'; X.textAlign = 'center';
@@ -39,15 +43,15 @@ function armarGatos(){
   fijarN();
   const viejos = armarGatos.piso === S.piso ? gatos.slice() : []; armarGatos.piso = S.piso;
   gatos.length = 0; const id = PISOS[S.piso].id; let lista = [];
-  const vari = [6, 7, 0, 8, 1, 13, 15, 2, 17, 10, 12, 16];
-  if (id === 'sotano') lista = Array.from({ length:Math.min(8, presentes('limp')) }, (_, k) => ({ c:[8, 6, 7][k % 3] }));
-  if (id === 'oficina') lista = [{ c:17, jefe:true }].concat(Array.from({ length:Math.min(12, presentes('escr')) + (presentes('escr') > 12 ? 2 : 0) }, (_, k) => ({ c:[6, 7, 0, 8][k % 4] })));
-  if (id === 'cafe') lista = Array.from({ length:comensales() + relajados() }, (_, k) => ({ c:vari[k % vari.length] })).concat(Array.from({ length:Math.min(3, nvEff('coci')) }, () => ({ c:13, cocina:true })));
-  if (id === 'enfer') lista = Array.from({ length:enCama() }, (_, k) => ({ c:vari[(k * 5) % vari.length], cama:true })).concat(Array.from({ length:Math.min(3, nvEff('enfe')) }, () => ({ c:5 })));
-  if (id === 'juntas') lista = Array.from({ length:Math.min(6, presentes('cafe')) }, (_, k) => ({ c:[1, 2, 6, 7, 15, 13][k] }));
-  if (id === 'server') lista = Array.from({ length:Math.min(4, Math.ceil(nv('srv') / 5)) }, (_, k) => ({ c:[0, 7][k % 2] }));
-  if (id === 'ejec') lista = Array.from({ length:Math.min(9, presentes('ejec')) }, (_, k) => ({ c:[17, 15, 13][k % 3] }));
-  if (id === 'azotea') lista = Array.from({ length:Math.min(3, Math.ceil(nv('solar') / 4)) }, () => ({ c:8 }));
+  const { jefe, naranja, gris, azul, limpia, cocina, enfermera, analista, tecnico, gestor } = GATO, vari = [naranja, gris, azul, analista, limpia, tecnico, gestor];
+  if (id === 'sotano') lista = Array.from({ length:Math.min(8, presentes('limp')) }, (_, k) => ({ c:limpia }));
+  if (id === 'oficina') lista = [{ c:jefe, jefe:true }].concat(Array.from({ length:Math.min(12, presentes('escr')) + (presentes('escr') > 12 ? 2 : 0) }, (_, k) => ({ c:[naranja, gris, azul][k % 3] })));
+  if (id === 'cafe') lista = Array.from({ length:comensales() + relajados() }, (_, k) => ({ c:vari[k % vari.length] })).concat(Array.from({ length:Math.min(3, nvEff('coci')) }, () => ({ c:cocina, cocina:true })));
+  if (id === 'enfer') lista = Array.from({ length:enCama() }, (_, k) => ({ c:vari[(k * 5) % vari.length], cama:true })).concat(Array.from({ length:Math.min(3, nvEff('enfe')) }, () => ({ c:enfermera })));
+  if (id === 'juntas') lista = Array.from({ length:Math.min(6, presentes('cafe')) }, (_, k) => ({ c:[analista, gris][k % 3 === 2 ? 1 : 0] }));
+  if (id === 'server') lista = Array.from({ length:Math.min(4, Math.ceil(nv('srv') / 5)) }, (_, k) => ({ c:tecnico }));
+  if (id === 'ejec') lista = Array.from({ length:Math.min(9, presentes('ejec')) }, (_, k) => ({ c:gestor }));
+  if (id === 'azotea') lista = Array.from({ length:Math.min(3, Math.ceil(nv('solar') / 4)) }, () => ({ c:tecnico }));
   const sent = asientos(id);
   lista.forEach((g, k) => { const n = Object.assign(g, { i:K * (1 + Math.random() * 6), j:K * (5.5 + Math.random() * 2), ti:0, tj:0, espera:Math.random() * 2, boc:null, bocT:0, k, sentado:k < sent, estado:k < sent ? 'silla' : 'libre', tDesc:6 + Math.random() * 20, ruta:null });
     // el mismo gato sigue donde estaba (no se reinicia al contratar o comprar)
