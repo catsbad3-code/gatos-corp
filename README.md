@@ -17,14 +17,32 @@ Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en 
 
 La moneda del juego es **$BCT**. El saldo vive en el navegador (localStorage). La billetera es un prototipo: **los retiros están desactivados** y el juego nunca pide frases semilla ni claves privadas.
 
-## Archivos
+## Carpetas
 
-| Archivo | Qué es |
+| Carpeta / archivo | Qué hay dentro |
 |---|---|
-| `index.html` | Todo el juego (HTML, CSS y JavaScript, sin framework) |
-| `personajes.webp` | Sprites de los gatos (de Riftborn) |
-| `moneda.png` | La moneda $BCT |
+| `index.html` | La página: solo el HTML y la lista de scripts |
+| `css/estilos.css` | Todos los estilos |
+| `img/` | `personajes.webp` (sprites de los gatos, de Riftborn) y `moneda.png` ($BCT) |
+| `js/nucleo/` | Utilidades, datos (pisos, empleados, mejoras), cálculos de la empresa y misiones |
+| `js/dibujo/` | Vista isométrica, paredes, muebles, gatos, escena, caminar y dibujar cada fotograma |
+| `js/negocio/` | Mercado, órdenes, día de pago, junta, asuntos del jefe y ánimo de los gatos |
+| `js/interfaz/` | Pestañas, tarjetas, botones y billetera |
+| `js/inicio/` | Lo que se gana sin estar y el bucle que arranca el juego |
 | `vercel.json` | Ajustes para publicarlo en Vercel |
+
+Los scripts se cargan **en el orden de `index.html`** (el número de cada archivo ayuda a verlo). Si creas uno nuevo, añádelo a esa lista en su sitio.
+
+## Buscar algo rápido
+
+| Quiero cambiar… | Mira en |
+|---|---|
+| Precios, sueldos, pisos | `js/nucleo/02-datos.js` |
+| Felicidad, ritmo de trabajo, alquiler | `js/nucleo/03-empresa.js` |
+| Cómo se ve un piso o un mueble | `js/dibujo/02-paredes.js`, `03-muebles.js`, `05-escena.js` |
+| Asuntos y decisiones del jefe | `js/negocio/05-eventos.js` |
+| Día de pago, almuerzo, enfermos | `js/negocio/03-nomina.js` y `06-animo.js` |
+| Pestañas y textos de la pantalla | `js/interfaz/01-paneles.js` |
 
 ## Probarlo en tu computadora
 
