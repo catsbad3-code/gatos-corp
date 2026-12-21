@@ -43,7 +43,7 @@ let fichaG = null;
 function fichaGato(g){
   fichaG = g; const h = humorGato(g), r = rolGato(g), cs = causas(), pc = h < 0.8 ? cs.filter(c => c[0] < 0) : cs.filter(c => c[0] >= 0), piensa = (pc[0] || cs[0])[2];
   const sal = r.id ? salarioEmp(r.id) : 0, fel = (S.felicitados || {})[claveG(g)];
-  capa(`<canvas data-cara="${g.c}" style="width:64px;height:84px"></canvas><h2>${nombreGato(g)} ${caraHumor(h)}</h2><p style="margin:0">${r.n}${sal ? ` · cobra ${fmt(sal)}/día` : ''}</p>
+  capa(`<canvas data-cara="${g.c}" style="width:64px;height:84px;display:block;margin:0 auto"></canvas><h2>${nombreGato(g)} ${caraHumor(h)}</h2><p style="margin:0">${r.n}${sal ? ` · cobra ${fmt(sal)}/día` : ''}</p>
     <div class="linea" style="display:block;margin:8px 0;text-align:left"><b>Ánimo ${Math.round(h * 100)}%</b>${barraPct(h / 1.4, h < 0.8 ? 'mal' : '')}<small style="display:block;color:var(--tenue);margin-top:4px">💭 «${g.cama ? 'Me siento mal… quiero curarme pronto' : g.jefe ? '¡Esta empresa va a ser enorme!' : piensa}»</small></div>
     ${g.jefe || g.cama ? '' : `<button class="ok" data-gato="fel" ${fel ? 'disabled' : ''}>💬 Felicitarlo${fel ? ' (ya hoy)' : ''}<br><small style="font-size:12px;font-weight:600">Gratis · +15% su ánimo</small></button>
     <button class="ok" data-gato="bono" ${S.bct >= sal + 10 ? '' : 'disabled'}>🎁 Bono personal · ${fmt(sal + 10)}<br><small style="font-size:12px;font-weight:600">+35% su ánimo</small></button>

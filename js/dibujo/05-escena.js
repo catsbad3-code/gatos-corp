@@ -2,7 +2,8 @@
 // ---------- lo que hay en cada piso ----------
 function cosasDelPiso(p){
   const L = [], V = G.V, HU = [], id = PISOS[p].id, add = o => { if (o.r) HU.push(o.r); Array.isArray(o) ? L.push(...o) : L.push(o); };
-  const sienta = (g, i, j, fila, z) => { if (!g || !g.sentado) return null; g.si = i; g.sj = j; g.sz = z; if (g.estado !== 'silla') return null; g.i = i; g.j = j; g.z = z; return () => pintarGato(g.c, fila, Math.floor(reloj * 1.5 + g.k) % 8 === 0 ? 2 : 0, i, j, false, z + Math.abs(Math.sin(reloj * 3 + g.k)) * 1.2); };
+  // dir: hacia dónde mira sentado ('izq' abajo a la izquierda, 'der' abajo a la derecha, 'atras' de espaldas, arriba a la derecha)
+  const sienta = (g, i, j, dir, z) => { const atras = dir === 'atras'; if (!g || !g.sentado) return null; g.si = i; g.sj = j; g.sz = z; if (g.estado !== 'silla') return null; g.i = i; g.j = j; g.z = z; return () => pintarGato(g.c, atras ? POSE.espaldaSienta : POSE.frenteSienta, i, j, dir !== 'izq', z + Math.abs(Math.sin(reloj * 3 + g.k)) * 1.2); };
   if (id === 'sotano'){
     const basura = Math.max(0, 12 - limpieza());
     const TR = [() => caja2(5.2 * K, 0.4 * K, 0.9), () => papel(2.2 * K, 3.4 * K), () => archivador(0.3 * K, 0.6 * K), () => vaso(3.1 * K, 6.2 * K), () => caja2(0.5 * K, 2.2 * K, 0.7), () => papel(5.4 * K, 4.8 * K), () => palet(2.2 * K, 0.4 * K), () => vaso(6.6 * K, 2.6 * K), () => papel(1.2 * K, 5.4 * K), () => caja2(6.4 * K, 5.6 * K, 0.6), () => papel(4.2 * K, 6.8 * K), () => vaso(1.8 * K, 2.4 * K)];
@@ -15,8 +16,8 @@ function cosasDelPiso(p){
   if (id === 'oficina'){
     const sit = sitiosOfi(), a = Math.min(3, nv('amp'));
     for (let k = 0; k < mesasOfi(); k++){ const [i, j] = sit[k];
-      if (!nv('mueble')){ add(mesaCaja(i, j, sienta(gatos[0], i + 0.45, j + 1.05, 3, V * 0.06))); continue; }
-      add(escritorio(i, j, sienta(gatos[k * 2], i + 0.75, j + 1.2, 3, V * 0.1), false, sienta(gatos[k * 2 + 1], i + 0.75, j - 0.3, 0, V * 0.1))); }
+      if (!nv('mueble')){ add(mesaCaja(i, j, sienta(gatos[0], i + 0.45, j + 1.05, 'atras', V * 0.09))); continue; }
+      add(escritorio(i, j, sienta(gatos[k * 2], i + 0.75, j + 1.25, 'atras', V * 0.34), false, sienta(gatos[k * 2 + 1], i + 0.75, j - 0.3, 'izq', V * 0.34))); }
     if (a >= 1) add(planta(N - 0.8, N - 0.8));
     if (a >= 2){ add(estante(0.05, N - 1.8)); add(agua(N - 0.8, 0.3)); }
     if (a >= 3){ add(impresora(5.6 * K, 0.3)); if (nv('escr') >= 4) add(planta(0.3, 0.3)); }
@@ -26,9 +27,9 @@ function cosasDelPiso(p){
   if (id === 'cafe'){
     let s = 0;
     if (almuerzo()) for (let k = 0; k < mesasCom(); k++){ const [i, j] = MESAS_COM[k], a = gatos[s++], b = gatos[s++];
-      add(mesaCom(i, j, sienta(a, i + 0.75, j + 1.25, 3, V * 0.3), sienta(b, i + 0.75, j - 0.3, 0, V * 0.3))); }
+      add(mesaCom(i, j, sienta(a, i + 0.75, j + 1.25, 'atras', V * 0.32), sienta(b, i + 0.75, j - 0.3, 'izq', V * 0.32))); }
     else for (let k = 0; k < mesasCom(); k++){ const [i, j] = MESAS_COM[k]; add(mesaCom(i, j)); }
-    for (let k = 0; k < sofasCafe(); k++){ const [i, j] = SOFAS_CAFE[k], a = gatos[s++], b = gatos[s++], fa = sienta(a, i + 0.5, j + 0.4, 0, V * 0.22), fb = sienta(b, i + 0.5, j + 1.1, 0, V * 0.22);
+    for (let k = 0; k < sofasCafe(); k++){ const [i, j] = SOFAS_CAFE[k], a = gatos[s++], b = gatos[s++], fa = sienta(a, i + 0.5, j + 0.4, 'der', V * 0.37), fb = sienta(b, i + 0.5, j + 1.15, 'der', V * 0.37);
       add(sofa(i, j, () => { if (fa) fa(); if (fb) fb(); }, ['#8fcf9a', '#6fb07b', '#7fc08a'], 1.6)); }
     add(estufa(1.0 * K, 0.3 * K)); add(nevera(0.25 * K, 0.3 * K)); add(encimera(2.2 * K, 0.3 * K)); add(cafetera(3.9 * K, 0.3 * K)); add(agua(6.9 * K, 1.6 * K)); add(planta(0.3 * K, 7.2 * K));
   }
@@ -39,7 +40,7 @@ function cosasDelPiso(p){
   }
   if (id === 'juntas'){
     add(mesaJuntas(2.2 * K, 3.2 * K)); const a0 = 2.2 * K, b0 = 3.2 * K, sillas = [0, 1, 2, 0, 1, 2].map((q, k) => [a0 + 0.2 + q, k < 3 ? b0 - 0.7 : b0 + 1.6]);
-    sillas.forEach(([i, j], k) => add(sillaJ(i, j, sienta(gatos[k], i + 0.25, j + 0.25, k < 3 ? 0 : 3, V * 0.25))));
+    sillas.forEach(([i, j], k) => add(sillaJ(i, j, sienta(gatos[k], i + 0.25, j + 0.25, k < 3 ? 'izq' : 'atras', V * 0.37))));
     add(cafetera(6.6 * K, 0.3 * K)); add(planta(0.3 * K, 7.1 * K)); if (nv('cafe') >= 3) add(agua(0.3 * K, 0.3 * K));
   }
   if (id === 'server'){
@@ -47,11 +48,11 @@ function cosasDelPiso(p){
     add(planta(7.2 * K, 7.1 * K));
   }
   if (id === 'ejec'){
-    for (let k = 0; k < mesasEje(); k++){ const [i, j] = SITIOS_EJEC[k]; add(escritorio(i, j, sienta(gatos[k], i + 0.95, j + 1.2, 3, V * 0.1), true)); }
+    for (let k = 0; k < mesasEje(); k++){ const [i, j] = SITIOS_EJEC[k]; add(escritorio(i, j, sienta(gatos[k], i + 0.75, j + 1.25, 'atras', V * 0.34), true)); }
     const m = mesasEje();
     add(estante(0.05 * K, 3.6 * K)); add(trofeos(4.6 * K, 0.2 * K, Math.min(3, 1 + nv('trofeo'))));
     if (nv('trofeo') >= 3) add(trofeos(6.1 * K, 0.2 * K, 3));
-    add(sofa(6.6 * K, 5.6 * K, sienta(gatos[m], 6.6 * K + 0.5, 5.6 * K + 0.45, 0, V * 0.22))); if (nv('ejec') >= 6) add(sofa(6.6 * K, 6.6 * K, sienta(gatos[m + 1], 6.6 * K + 0.5, 6.6 * K + 0.45, 0, V * 0.22))); add(planta(7.2 * K, 0.3 * K));
+    add(sofa(6.6 * K, 5.6 * K, sienta(gatos[m], 6.6 * K + 0.5, 5.6 * K + 0.45, 'der', V * 0.37))); if (nv('ejec') >= 6) add(sofa(6.6 * K, 6.6 * K, sienta(gatos[m + 1], 6.6 * K + 0.5, 6.6 * K + 0.45, 'der', V * 0.37))); add(planta(7.2 * K, 0.3 * K));
   }
   if (id === 'azotea'){
     for (let k = 0; k < Math.min(12, nv('solar')); k++) add(panel(K * (0.5 + (k % 4) * 1.8), K * (0.5 + Math.floor(k / 4) * 1.6)));
@@ -60,10 +61,9 @@ function cosasDelPiso(p){
   if (S.rem[id] >= 2 && id !== 'azotea' && id !== 'server') { add(planta(0.25 * K, 4.6 * K)); }
   revisarRejilla(p, HU);
   for (const g of gatos) if (!g.sentado || g.estado !== 'silla') L.push({ d:g.i + g.j, f:() => {
-    const mov = !!(g.ruta && g.ruta.length) && !(g.espera > 0), dx = g.ti - g.tj, dy = g.ti + g.tj;
-    let fila = 0, flip = false;
-    if (mov){ if (Math.abs(dx) > Math.abs(dy) * 0.6){ fila = 1; flip = dx > 0; } else fila = dy > 0 ? 0 : 3; }
-    pintarGato(g.c, fila, mov ? Math.floor(reloj * 8 + g.k) % 4 : 0, g.i, g.j, flip);
+    const mov = !!(g.ruta && g.ruta.length) && !(g.espera > 0), dx = g.ti - g.tj, atras = g.ti + g.tj < -0.05, paso = mov ? Math.sin(reloj * 9 + g.k) : 0, anda = Math.abs(paso) > 0.45;
+    if (Math.abs(dx) > 0.05) g.der = dx > 0;   // recuerda hacia qué lado mira al parar
+    pintarGato(g.c, atras && mov ? (anda ? POSE.espaldaAnda : POSE.espalda) : anda ? POSE.frenteAnda : POSE.frente, g.i, g.j, !!g.der, 0, paso);
   } });
   return L;
 }

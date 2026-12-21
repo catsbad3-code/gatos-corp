@@ -54,6 +54,6 @@ function moverGatos(dt){
       for (let t = 0; t < 12 && !g.ruta; t++){ const [a, b] = g.cocina ? celdaLibreCerca(Math.floor((0.5 + Math.random() * 4.5) * K * RES), Math.floor((1.3 + Math.random() * 1.0) * RES)) : celdaLibreCerca(Math.floor(Math.random() * NC), Math.floor(Math.random() * NC)); rutaA(g, a, b); }
       if (!g.ruta) g.espera = 1;
     } return; }
-    if (andar(g, dt)){ g.espera = 1 + Math.random() * 2.5; if (g.cocina && Math.random() < 0.5){ g.boc = ['🍳', '🥘', '🐟'][Math.floor(Math.random() * 3)]; g.bocT = 1.5; } else if (g.c === 5 && PISOS[S.piso].id === 'enfer' && Math.random() < 0.5){ g.boc = '💊'; g.bocT = 1.5; } }
+    if (andar(g, dt)){ g.espera = 1 + Math.random() * 2.5; if (g.cocina && Math.random() < 0.5){ g.boc = ['🍳', '🥘', '🐟'][Math.floor(Math.random() * 3)]; g.bocT = 1.5; } else if (g.c === GATO.enfermera && PISOS[S.piso].id === 'enfer' && Math.random() < 0.5){ g.boc = '💊'; g.bocT = 1.5; } }
   });
 }

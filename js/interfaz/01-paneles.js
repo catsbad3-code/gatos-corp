@@ -5,7 +5,7 @@ function pintarAscensor(){
   const evP = S.evento ? DEP[S.evento.dep].p : -1;
   $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${abierto(k) ? PISOS[k].ico : '🔒'}</button>`).join('');
 }
-function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, (c % 2) * 384, Math.floor(c / 2) * 512, 96, 128, -8, -14, 96, 128); }
+function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, 26, c * SP.al, 211, 274, 0, 0, 80, 104); }
 function txtMej(m){
   if (m.emp){ const d = depDeEmp(m.id), un = M[m.id].base * 2 ** hitos(nv(m.id)) * extra[m.id]() * remDe(m.id) * multi(); const enf = enfDe(m.id), cab = m.id === 'escr' && capOfi() < 1e9 ? ` · caben ${capOfi()}` : ''; return `+${fmt(un * DEP[d].precio)} $BCT/s · cobra ${fmt(salarioDe(d))}/día${cab}${enf ? ` · 🤒${enf}` : ''}`; }
   if (m.staff){ const enf = enfDe(m.id); return `${m.txt} · ${fmt(salarioEmp(m.id))}/día${enf ? ` · 🤒${enf}` : ''}`; }

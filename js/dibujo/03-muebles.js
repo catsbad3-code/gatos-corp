@@ -3,17 +3,21 @@
 const MAD = ['#f3c98b', '#e0ad66', '#c99350'], MADO = ['#8a5a3a', '#6e4429', '#5c381f'];
 function escritorio(i, j, sentado, ejecutivo, detras){
   const V = G.V, sx = ejecutivo ? 1.9 : 1.5, c = ejecutivo ? MADO : MAD, pantalla = nv('compu') >= 3 ? '#9fe0ff' : '#7fc4e0', doble = nv('compu') >= 6;
+  const s1 = ejecutivo ? ['#7a3b3b', '#5e2c2c', '#6b3333'] : ['#4f86ad', '#3a6a8c', '#335f7e'];
+  // silla de oficina: pata, base y asiento
+  const silla = jj => { caja(i + 0.6, jj + 0.1, 0, 0.3, 0.3, V * 0.05, '#4a4a52', '#34343b', '#3e3e46'); caja(i + 0.7, jj + 0.2, V * 0.05, 0.1, 0.1, V * 0.15, '#4a4a52', '#34343b', '#3e3e46'); caja(i + 0.5, jj, V * 0.2, 0.5, 0.5, V * 0.13, ...s1); };
   const lista = [];
   lista.r = [i, j - (detras ? 0.6 : 0), sx, 1.5 + (detras ? 0.6 : 0)];
-  if (detras) lista.push({ d:i + j + 0.1, f:() => { caja(i + 0.5, j - 0.55, 0, 0.5, 0.5, V * 0.32, '#3f6f8f', '#335c78', '#2b5068'); detras(); } });
+  if (detras) lista.push({ d:i + j + 0.1, f:() => { caja(i + 0.5, j - 0.65, V * 0.12, 0.5, 0.1, V * 0.75, ...s1); silla(j - 0.55); detras(); } });
   lista.push({ d:i + j + 0.6, f:() => { caja(i, j, 0, sx, 0.9, V * 0.55, ...c);
     const mon = a => { caja(i + a, j + 0.1, V * 0.55, 0.55, 0.1, V * 0.42, '#3e4450', '#2f333d', '#4a5060'); poli([P(i + a + 0.05, j + 0.2, V * 0.62), P(i + a + 0.5, j + 0.2, V * 0.62), P(i + a + 0.5, j + 0.2, V * 0.9), P(i + a + 0.05, j + 0.2, V * 0.9)], pantalla); };
     mon(doble ? 0.15 : 0.45); if (doble) mon(0.8);
     if (PISOS[S.piso].id === 'oficina'){ X.strokeStyle = (Math.floor(i * 3 + j) % 2) ? '#2fd36a' : '#ff6b6b'; X.lineWidth = 1.2; X.beginPath(); for (let t = 0; t <= 5; t++){ const a = (doble ? 0.18 : 0.48) + t * 0.08, z = V * (0.7 + 0.12 * (0.5 + 0.5 * Math.sin(reloj * 1.3 + t * 1.7 + i * 2 + j))); const [x, y] = P(i + a, j + 0.2, z); t ? X.lineTo(x, y) : X.moveTo(x, y); } X.stroke(); }
-    caja(i + 0.45, j + 0.42, V * 0.55, 0.6, 0.22, V * 0.04, '#e8e8e8', '#bbb', '#ccc'); } });
-  if (sentado) lista.push({ d:i + j + 1.5, f:() => sentado() });
-  const s1 = ejecutivo ? ['#3a2a28', '#2a1d1b', '#31221f'] : ['#3f6f8f', '#335c78', '#2b5068'];
-  lista.push({ d:i + j + 1.6, f:() => { caja(i + 0.5, j + 1.05, 0, 0.5, 0.5, V * 0.32, ...s1); caja(i + 0.5, j + 1.48, V * 0.32, 0.5, 0.1, V * 0.5, ...s1); } });
+    caja(i + 0.45, j + 0.42, V * 0.55, 0.6, 0.22, V * 0.04, '#e8e8e8', '#bbb', '#ccc');
+    // papeles y taza de café
+    poli([P(i + 0.08, j + 0.4, V * 0.56), P(i + 0.36, j + 0.4, V * 0.56), P(i + 0.36, j + 0.78, V * 0.56), P(i + 0.08, j + 0.78, V * 0.56)], '#fff'); caja(i + sx - 0.28, j + 0.55, V * 0.55, 0.13, 0.13, V * 0.14, '#7a4a2a', '#d04a5e', '#e0566a'); } });
+  // el gato se sienta entre el asiento y el respaldo
+  lista.push({ d:i + j + 1.5, f:() => { silla(j + 1.0); if (sentado) sentado(); caja(i + 0.5, j + 1.5, V * 0.24, 0.5, 0.09, V * 0.36, ...s1); } });
   return lista;
 }
 const planta = (i, j) => ({ r:[i, j, 0.5, 0.5], d:i + j + 0.5, f:() => { const V = G.V; caja(i, j, 0, 0.5, 0.5, V * 0.4, '#c77a4a', '#a65f35', '#b86c3f'); const [x, y] = P(i + 0.25, j + 0.25, V * 0.95); X.fillStyle = '#5fb86a'; X.strokeStyle = LINEA; X.lineWidth = 1.3; [[0, 0, 0.42], [-0.3, 0.15, 0.3], [0.3, 0.15, 0.3]].forEach(([a, b, r]) => { X.beginPath(); X.arc(x + a * G.tw, y + b * G.tw, r * G.tw, 0, 7); X.fill(); X.stroke(); }); } });
@@ -64,8 +68,9 @@ function mesaCaja(i, j, sentado){
   return L;
 }
 function cabezaEnCama(c, i, j, z){
-  if (!IMG.pj.naturalWidth) return; const [x, y] = P(i, j, z), s = G.tw * 1.1 / 112, bob = Math.sin(reloj * 2 + i) * 0.8;
-  X.save(); X.translate(Math.round(x), Math.round(y + bob)); X.drawImage(IMG.pj, (c % 2) * 384, Math.floor(c / 2) * 512, 96, 70, -48 * s, -66 * s, 96 * s, 70 * s); X.restore();
+  // solo la cabeza, asomando sobre la manta
+  if (!IMG.pj.naturalWidth) return; const [x, y] = P(i, j, z), s = G.tw * 1.2 / SP.alto, bob = Math.sin(reloj * 2 + i) * 0.8, al = 158;
+  X.save(); X.translate(x, y + bob); X.scale(-1, 1); X.drawImage(IMG.pj, 0, c * SP.al, 212, al, -SP.x * s, -(al - 14) * s, 212 * s, al * s); X.restore();
 }
 // cama de la enfermería; el gato enfermo se ve tapado con la manta
 function cama(i, j, g){
