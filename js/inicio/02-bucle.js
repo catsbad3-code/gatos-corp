@@ -32,6 +32,7 @@ function bucle(now){
 IMG.pj.onload = () => armarGatos();
 if (S.pend && S.pend.sal === undefined) S.pend = Object.assign(cuentas(), { t:S.pend.t || 30 });
 iniciarMercado(); if (!S.meta) nuevaMeta();
+try { if (localStorage.getItem('gatoscorp-plegado')) plegar(true); } catch (e) {}
 ajustarPanel(); addEventListener('resize', ajustarPanel);
 armarGatos(); pintarPiso();
 requestAnimationFrame(bucle);

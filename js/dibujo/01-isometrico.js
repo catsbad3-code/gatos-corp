@@ -6,18 +6,23 @@ const NREF = 11, KR = NREF / 8, LINEA = '#5a3d2b';
 let N = NREF, K = KR;   // tamaño de la sala que se ve (la oficina crece al ampliarla)
 const TAM_OFI = [4, 6, 8, 11];
 const tamPiso = p => PISOS[p].id === 'oficina' ? TAM_OFI[Math.min(3, nv('amp'))] : NREF;
-function fijarN(){ const n = tamPiso(S.piso); if (n === N && (!G || G.nK === n)) return; N = n; K = N / 8; NC = N * RES; rejilla = new Uint8Array(NC * NC); rejK = ''; fondo = null; if (G){ G.oy = G.oy0 + (NREF - N) * G.tw / 4; G.nK = n; } }
+function fijarN(){ const n = tamPiso(S.piso); if (n === N && (!G || G.nK === n)) return; N = n; K = N / 8; NC = N * RES; rejilla = new Uint8Array(NC * NC); rejK = ''; fondo = null; if (G){ G.nK = n; encuadre(); } }
+// la cámara encuadra la sala que se ve, con un poco de margen: el cuarto pequeño se ve grande
+function encuadre(){
+  const W = G.W - 46, H = G.H, nf = Math.min(NREF, N + 3);
+  const tw = Math.min((W * 0.94) / nf, (H - 80) / (nf / 2 + 0.55 * 3.4), 100);
+  const V = tw * 0.55, alto = N * tw / 2 + V * 3.6;
+  Object.assign(G, { tw, V, hw:tw / 2, hh:tw / 4, cx:W / 2 + 2, oy:Math.max(30, (H - 66 - alto) / 2 + 16) + V * 2.0 });
+  fondo = null; rejK = '';
+}
 const Q = (i, j, z = 0) => P(i * K, j * K, z);
 let G = null;
 function medir(){
   const r = $('escena').getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1);
   C.width = Math.round(r.width * d); C.height = Math.round(r.height * d);
-  const W = r.width - 46, H = r.height;   // a la derecha va el ascensor
-  const tw = Math.min((W * 0.97) / NREF, (H - 80) / (NREF / 2 + 0.55 * 3.4));
-  const V = tw * 0.55, hw = tw / 2, hh = tw / 4, alto = NREF * tw / 2 + V * 3.6;
-  const oy = Math.max(30, (H - 66 - alto) / 2 + 16) + V * 2.0;
-  G = { W:r.width, H, d, tw, V, hw, hh, cx:W / 2 + 2, oy, cw:$('escena').clientWidth, ch:$('escena').clientHeight };
-  fondo = null; rejK = ''; G.oy0 = G.oy; G.nK = -1; fijarN();
+  const H = r.height;   // a la derecha va el ascensor
+  G = { W:r.width, H, d, cw:$('escena').clientWidth, ch:$('escena').clientHeight, nK:-1 };
+  fijarN();
   const b = Math.max(22, Math.min(34, (H - 30) / PISOS.length - 4)); $('ascensor').style.setProperty('--b', b + 'px');
 }
 const P = (i, j, z = 0) => [G.cx + (i - j) * G.hw, G.oy + (i + j) * G.hh - z];

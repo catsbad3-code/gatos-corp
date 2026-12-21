@@ -153,6 +153,8 @@ function actualizar(){
 }
 function avisar(t){ const a = $('aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('ver'), 3000); }
 function capa(h){ $('capaC').innerHTML = h; $('capa').style.display = 'grid'; }
+// abrir o plegar el menú (se recuerda en este navegador)
+function plegar(v){ document.body.classList.toggle('plegado', v); $('bMenu').textContent = v ? '☰' : '⤢'; $('bMenu').title = v ? 'Abrir el menú' : 'Más espacio para el cuarto'; try { localStorage.setItem('gatoscorp-plegado', v ? '1' : ''); } catch (e) {} ajustarPanel(); if (G) G.cw = -1; }
 function ajustarPanel(){ const h = innerHeight; if (innerWidth > innerHeight * 1.25){ medir && G && (G.cw = -1); return; } $('vista').style.setProperty('--alto', Math.max(170, Math.min(206, h * 0.26)) + 'px'); }
 
 // monedas que vuelan al saldo
