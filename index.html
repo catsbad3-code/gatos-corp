@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gatos Corp</title>
+<meta name="claude:search" content="Gatos Corp: juego idle tranquilo donde administras una oficina de gatos en un edificio isométrico que crece piso por piso (sótano, oficina, cafetería, sala de juntas, servidores, oficina ejecutiva y azotea), donde tú eres el jefe: firmas contratos con clientes, pagas la nómina de tus empleados, supervisas lo que pasa y ves trabajar a tus gatos. Produce $BCT.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--crema:#fff7ea;--crema2:#f6e7cf;--borde:#5a3d2b;--naranja:#ff8a3d;--naranja2:#e56a1f;--verde:#4fbf6a;--verde2:#2f9a4d;--texto:#4a3024;--tenue:#9a7b63;--rosa:#ff6b8a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#cfe6f2;color:var(--texto);font:600 14px/1.25 Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+.mon{display:inline-block;flex:none;width:1.15em;height:1.15em;background:url(moneda.png) center/contain no-repeat;vertical-align:-.22em}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:7px;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}
+.tarjeta{background:var(--crema);border:2.5px solid var(--borde);border-radius:16px;box-shadow:0 3px 0 var(--borde)}
+
+/* arriba */
+#cab{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none}
+#cab .mon{width:36px;height:36px}
+#saldo{flex:1}
+#saldoN{font-size:25px;line-height:1;font-weight:700}
+#saldoN small{font-size:13px;color:var(--tenue)}
+#porS{font-size:12.5px;color:var(--verde2)}
+#chips{display:grid;grid-template-columns:auto auto;gap:3px;justify-items:end}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:9px;background:#ffe2c6;border:2px solid var(--borde);font-size:12.5px;font-weight:700;white-space:nowrap}
+#felC.mal{background:#ffd0d0}
+#turbo{display:none;background:#fff2a8}
+
+/* el edificio */
+#escena{position:relative;flex:1;min-height:180px;border-radius:16px;overflow:hidden;border:2.5px solid var(--borde);box-shadow:0 3px 0 var(--borde);background:#cfe6f2}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#nombrePiso{position:absolute;left:8px;top:8px;padding:3px 10px;border-radius:10px;background:#fff7eae6;border:2px solid var(--borde);font-size:14px;font-weight:700}
+#bRem{position:absolute;left:8px;top:40px;padding:3px 9px;border-radius:10px;background:#efe3ff;border:2px solid var(--borde);font-size:12.5px;font-weight:700;box-shadow:0 2px 0 var(--borde)}
+#bRem.puede{background:#ffe08a;animation:late 1.2s infinite}
+#prox{position:absolute;left:8px;top:72px;width:min(46%,190px);padding:3px 8px 5px;border-radius:10px;background:#fff7eae6;border:2px solid var(--borde);font-size:11px;display:none}
+#prox .fila{display:flex;justify-content:space-between;gap:4px;margin-bottom:3px;white-space:nowrap}
+.barra{height:10px;border-radius:8px;background:#ead8bf;border:2px solid var(--borde);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc36b,var(--naranja));transition:width .3s}
+.barra.verde i{background:linear-gradient(90deg,#8be29d,var(--verde))}
+#ascensor{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;padding:5px 4px;border-radius:14px;background:#fff7eacc;border:2px solid var(--borde)}
+#ascensor button{position:relative;width:var(--b,32px);height:var(--b,32px);border-radius:50%;display:grid;place-items:center;background:#f6e7cf;border:2px solid var(--borde);font-size:calc(var(--b,32px) * .5)}
+#ascensor button.cerrado{filter:grayscale(1);opacity:.45}
+#ascensor button.sel{background:var(--naranja);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--naranja)}
+#ascensor button.nuevo::after{content:'';position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff4a4a;border:2px solid #fff;animation:late .8s infinite}
+@keyframes late{50%{transform:scale(1.25)}}
+#cerrado{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(250px,72%);padding:14px;text-align:center}
+#cerrado b{display:block;font-size:18px;margin-bottom:4px}
+#bJefe{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 70px);overflow:hidden;display:flex;align-items:center;padding:8px 16px;border-radius:22px;background:#fff7eaf0;border:2.5px solid var(--borde);box-shadow:0 4px 0 var(--borde);font-size:14px;font-weight:700;white-space:nowrap}
+#bJefe span{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis}
+#bJefe i{position:absolute;left:0;top:0;bottom:0;background:#bdeec8;transition:width .3s}
+#bJefe.jefe{background:linear-gradient(180deg,#ffa766,var(--naranja));color:#fff;font-size:17px;padding:10px 22px;text-shadow:0 1px 0 #b5501a;animation:brilla 1s infinite}
+@keyframes brilla{50%{box-shadow:0 4px 0 var(--borde),0 0 0 6px #ff8a3d55}}
+#bJefe:active{transform:translate(-50%,3px);box-shadow:0 1px 0 var(--borde)}
+.btnX{width:30px;height:30px;flex:none;border-radius:50%;background:#f3e3cc;border:2px solid var(--borde);font-weight:700;color:#9a5a4a}
+/* panel de abajo con pestañas */
+#panel{flex:none;display:flex;flex-direction:column;overflow:hidden}
+#vista{height:var(--alto,178px);padding:8px;overflow:hidden auto;overscroll-behavior:contain}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #app{display:grid;grid-template-columns:1fr minmax(330px,42%);grid-template-rows:auto 1fr;gap:7px}
+  #escena{grid-column:1;grid-row:1 / span 2;min-height:0}
+  #cab{grid-column:2;grid-row:1}
+  #panel{grid-column:2;grid-row:2;min-height:0}
+  #vista{height:auto!important;flex:1;min-height:0}
+  #aviso{left:30%}
+}
+.barra.mal i{background:#e0566a}
+#nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:2.5px solid var(--borde)}
+.mkLista{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mkA{padding:4px 5px;gap:4px;flex-wrap:wrap;justify-content:center;text-align:left}
+.mkA .t{min-width:0}
+.mkA .e{font-size:15px}
+.mkA.sel{border-color:var(--naranja);background:#fff1dc}
+.mkA svg{width:100%}
+.mkA>span:last-child{width:100%}
+#nav button{position:relative;padding:5px 1px 6px;display:grid;justify-items:center;gap:0;font-size:10.5px;font-weight:700;color:var(--tenue);border-right:2px solid #e8d6bb}
+#nav button:last-child{border-right:0}
+#nav button span{font-size:19px;line-height:1.1}
+#nav button.sel{color:var(--naranja2);background:#ffe9cc}
+#nav button .pin{position:absolute;top:3px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff4a4a;color:#fff;font-size:11px;line-height:13px;border:2px solid #fff}
+.titulo{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.titulo b{font-size:15px}
+.cuanto{display:flex;border:2px solid var(--borde);border-radius:10px;overflow:hidden}
+.cuanto button{padding:2px 9px;font-size:12px;font-weight:700;background:#f6e7cf}
+.cuanto button.sel{background:var(--naranja);color:#fff}
+
+/* tarjetas de mejoras */
+.mejoras{display:grid;gap:6px;grid-template-columns:repeat(var(--n,3),1fr)}
+.mej{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px 6px;border-radius:13px;background:#fffdf7;border:2px solid var(--borde)}
+.mej .arriba{display:flex;align-items:center;gap:6px}
+.mej .ic{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:#ffe9cc;border:2px solid var(--borde);font-size:20px;overflow:hidden}
+.mej .ic canvas{width:30px;height:39px}
+.mej b{display:block;font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mej .arriba{justify-content:space-between}
+.mej .nv{display:inline-block;margin-top:1px;padding:0 5px;border-radius:7px;background:#ffe2c6;border:1.5px solid var(--borde);font-size:10.5px}
+.mej small{font-size:10.5px;color:var(--tenue);line-height:1.15;min-height:2.3em;max-height:2.3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mej .hito{height:5px;border-radius:4px;background:#ead8bf;overflow:hidden}
+.mej .hito i{display:block;height:100%;background:var(--rosa)}
+.comprar{display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border-radius:10px;background:linear-gradient(180deg,#6fd88a,var(--verde));border:2px solid var(--borde);box-shadow:0 2px 0 var(--borde);color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 0 #2a7a3d;white-space:nowrap}
+.comprar:disabled{background:#d9cbb6;color:#8a7766;text-shadow:none;box-shadow:none}
+.comprar:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+
+/* listas de gatos, misiones y empresa */
+.filas{display:grid;gap:5px}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.linea{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:11px;background:#fffdf7;border:2px solid #e3cfb2;font-size:12.5px}
+.linea .e{font-size:18px}
+.linea .t{flex:1;line-height:1.15}
+.linea .t small{display:block;color:var(--tenue);font-size:11px}
+.linea .barra{margin-top:3px;height:8px}
+.btnN{padding:6px 10px;border-radius:10px;background:linear-gradient(180deg,#ffa766,var(--naranja));border:2px solid var(--borde);box-shadow:0 2px 0 var(--borde);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.btnN:disabled{background:#d9cbb6;color:#8a7766;box-shadow:none}
+.btnM{background:linear-gradient(180deg,#b9a3ff,#8a6cf0)}
+
+#aviso{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));z-index:5;transform:translate(-50%,-10px);max-width:calc(100vw - 30px);padding:7px 16px;border-radius:20px;font-weight:700;text-align:center;opacity:0;transition:.3s;pointer-events:none}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+#capa{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#3a241866}
+#capa>div{width:min(360px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:18px;display:grid;gap:10px;text-align:center;animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+#capa h2{margin:0;font-size:24px}
+#capa p{margin:0}
+.ok{border-radius:14px;padding:11px;background:linear-gradient(180deg,#ffa766,var(--naranja));border:2.5px solid var(--borde);box-shadow:0 3px 0 var(--borde);color:#fff;font-size:18px;font-weight:700}
+.ok:disabled{opacity:.5}
+.nota{font-size:12.5px;color:var(--tenue);background:#f6e7cf;border-radius:10px;padding:8px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="tarjeta" id="cab">
+    <span class="mon"></span>
+    <div id="saldo"><div id="saldoN">0 <small>$BCT</small></div><div id="porS">0 por segundo</div></div>
+    <div id="chips"><span class="chip" id="multi">x1,0</span><span class="chip" id="felC">😺 100%</span><span class="chip" id="turbo">⚡ x2</span><span class="chip" id="repC">⭐ 50</span></div>
+  </div>
+  <div id="escena">
+    <canvas id="lienzo" aria-label="El piso del edificio con tus gatos trabajando."></canvas>
+    <div id="nombrePiso">Sótano</div>
+    <div id="prox"></div>
+    <button id="bRem"></button>
+    <div id="ascensor" aria-label="Pisos del edificio"></div>
+    <div class="tarjeta" id="cerrado"></div>
+    <button id="bJefe"></button>
+  </div>
+  <div class="tarjeta" id="panel">
+    <div id="vista"></div>
+    <nav id="nav">
+      <button data-tab="per" class="sel"><span>👥</span>Equipo</button>
+      <button data-tab="con"><span>📄</span>Órdenes<i class="pin" id="pinCon" style="display:none"></i></button>
+      <button data-tab="mer"><span>📈</span>Mercado<i class="pin" id="pinMer" style="display:none"></i></button>
+      <button data-tab="fin"><span>💰</span>Finanzas<i class="pin" id="pinFin" style="display:none"></i></button>
+      <button data-tab="jef"><span>👔</span>Jefe</button>
+      <button data-tab="emp"><span>🏢</span>Empresa<i class="pin" id="pinEmp" style="display:none"></i></button>
+    </nav>
+  </div>
+</div>
+<div class="tarjeta" id="aviso" aria-live="polite"></div>
+<div id="capa" role="dialog" aria-modal="true"><div class="tarjeta" id="capaC"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+// teléfonos con navegador viejo: dibujar rectángulos redondeados a mano
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'];
+function fmt(n){ if (n < 0) return '-' + fmt(-n); if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1).replace('.', ',') : String(Math.floor(n)); const e = Math.min(SUF.length - 1, Math.floor(Math.log10(n) / 3)); const v = n / 10 ** (e * 3); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)).toString().replace('.', ',') + SUF[e]; }
+const tiempo = s => s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` : s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.ceil(s)}s`;
+const azar = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- datos ----------
+const PISOS = [
+  { id:'sotano',  n:'Sótano',               ico:'🧹', abre:0 },
+  { id:'oficina', n:'Sala de trading',      ico:'📈', abre:0 },
+  { id:'cafe',    n:'Cocina y comedor',     ico:'🍳', abre:4000 },
+  { id:'enfer',   n:'Enfermería',           ico:'🏥', abre:15000 },
+  { id:'juntas',  n:'Sala de análisis',     ico:'📊', abre:40000 },
+  { id:'server',  n:'Algoritmos',           ico:'🗄️', abre:120000 },
+  { id:'ejec',    n:'Fondos de inversión',  ico:'👔', abre:450000 },
+  { id:'azotea',  n:'Azotea',               ico:'☀️', abre:2000000 },
+];
+// departamentos que atienden órdenes de clientes (y cobran comisión)
+const DEP = {
+  ofi: { n:'Trading',    ico:'📈', emp:'escr',  p:1, precio:1.2, quien:'traders',
+    trabajos:['Comprar 500 ATUN', 'Vender acciones de Banco Garra', 'Cubrir el riesgo de Café Miau', 'Cambiar divisas', 'Invertir unos ahorros', 'Abrir una cartera nueva'] },
+  srv: { n:'Algoritmos', ico:'🗄️', emp:'srv',   p:5, precio:1.5, quien:'racks (luz y técnicos)',
+    trabajos:['Arbitraje automático', 'Bot de alta frecuencia', 'Analizar mil gráficos', 'Ejecutar órdenes rápidas', 'Detectar fraudes'] },
+  eje: { n:'Fondos',     ico:'👔', emp:'ejec',  p:6, precio:2,   quien:'gestores de fondos',
+    trabajos:['Gestionar un fondo de pensiones', 'Comprar una empresa', 'Sacar a bolsa a un cliente', 'Unir dos bancos', 'Invertir en atún mundial'] },
+};
+// salario por día de cada tipo de empleado
+const SAL = { limp:12, escr:90, coci:35, enfe:60, cafe:150, gere:400, srv:450, ejec:3200 };
+const NOM_EMP = { gere:'Gerente', limp:'Limpiadores', escr:'Traders', coci:'Cocineros', enfe:'Enfermeras', cafe:'Analistas', srv:'Racks', ejec:'Gestores' };
+const ICO_EMP = { gere:'🧑‍💼', limp:'🧹', escr:'📈', coci:'🍳', enfe:'🩺', cafe:'📊', srv:'🗄️', ejec:'👔' };
+const CLIENTES = ['Doña Michi', 'Bigotes S.A.', 'Pescadería Ronron', 'Banco Garra', 'Café Miau', 'Hotel Siete Vidas', 'Tienda Ovillo', 'Club Ronin', 'Familia Zarpa', 'Radio Maullido', 'Pastelería Pelusa', 'Grupo Felino'];
+const MEJ = [
+  { id:'limp',   p:0, n:'Gatos limpiadores',   c:'Limpiadores',  pj:8,     c0:20,     r:1.13, staff:true, txt:'Edificio limpio = menos enfermos' },
+  { id:'escoba', p:0, n:'Escobas nuevas',      c:'Escobas',      ico:'🧹', c0:60,     r:1.6,  txt:'Limpieza +25%' },
+  { id:'trapo',  p:0, n:'Cubo y trapeador',    c:'Trapeador',    ico:'🪣', c0:300,    r:1.9,  txt:'Limpieza +25%' },
+  { id:'mueble', p:1, n:'Escritorio y silla',  c:'Escritorio',   ico:'🪑', c0:80,     r:1,    max:1, txt:'Adiós a la caja: tú trabajas +20%' },
+  { id:'amp',    p:1, n:'Ampliar la oficina',  c:'Ampliar',      ico:'📐', c0:1500,   r:6,    max:3, txt:'Más espacio y más escritorios' },
+  { id:'escr',   p:1, n:'Traders',             c:'Traders',      pj:6,     c0:150,    r:1.15, base:3, emp:true },
+  { id:'compu',  p:1, n:'Pantallas de trading',c:'Pantallas',    ico:'🖥️', c0:1500,   r:1.9,  txt:'Trading +25% y más límite' },
+  { id:'secre',  p:1, n:'Secretaria',          c:'Secretaria',   ico:'📞', c0:2500,   r:1,    max:1, txt:'Firma las órdenes sola' },
+  { id:'coci',   p:2, n:'Cocineros',           c:'Cocineros',    pj:13,    c0:150,    r:1.15, staff:true, txt:'Cada uno cocina para 6' },
+  { id:'mesa',   p:2, n:'Mesas del comedor',   c:'Mesas',        ico:'🍽️', c0:300,    r:1.5,  txt:'+4 sitios para almorzar' },
+  { id:'sofa',   p:2, n:'Sofás de descanso',   c:'Sofás',        ico:'🛋️', c0:250,    r:1.3,  txt:'+4 sitios de descanso' },
+  { id:'cama',   p:3, n:'Camas',               c:'Camas',        ico:'🛏️', c0:1200,   r:1.6,  txt:'Cada cama cura 1 enfermo por día' },
+  { id:'enfe',   p:3, n:'Enfermeras',          c:'Enfermeras',   pj:5,     c0:2500,   r:1.4,  staff:true, txt:'Curan más y evitan contagios' },
+  { id:'cafe',   p:4, n:'Analistas',           c:'Analistas',    pj:1,     c0:5000,   r:1.35, staff:true, txt:'+10% a todo y mejores pronósticos' },
+  { id:'gere',   p:4, n:'Gerente',             c:'Gerente',      pj:17,    c0:15000,  r:1,    max:1, staff:true, txt:'Paga las cuentas y decide asuntos por ti' },
+  { id:'proy',   p:4, n:'Pantalla de datos',   c:'Datos',        ico:'📽️', c0:9000,   r:1.8,  txt:'Órdenes pagan +10%' },
+  { id:'srv',    p:5, n:'Racks de servidores', c:'Racks',        ico:'🗄️', c0:30000,  r:1.13, base:15, emp:true },
+  { id:'frio',   p:5, n:'Refrigeración',       c:'Frío',         ico:'❄️', c0:120000, r:1.9,  txt:'Algoritmos +25%' },
+  { id:'ejec',   p:6, n:'Gestores de fondos',  c:'Gestores',     pj:17,    c0:120000, r:1.13, base:70, emp:true },
+  { id:'trofeo', p:6, n:'Vitrina de trofeos',  c:'Trofeos',      ico:'🏆', c0:500000, r:1.8,  txt:'+5% a todo' },
+  { id:'solar',  p:7, n:'Paneles solares',     c:'Paneles',      ico:'☀️', c0:900000, r:1.13, txt:'Venden luz: +ingreso fijo' },
+  { id:'antena', p:7, n:'Antena',              c:'Antena',       ico:'📡', c0:1.5e6,  r:3,    max:6, txt:'+1 h ganando sin estar' },
+];
+const M = Object.fromEntries(MEJ.map(m => [m.id, m]));
+const HITOS = [10, 25, 50, 100, 150, 200, 300, 400];
+const nvVacio = () => Object.fromEntries(MEJ.map(m => [m.id, 0]));
+const remVacio = () => ({ sotano:0, oficina:0, cafe:0, enfer:0, juntas:0, server:0, ejec:0, azotea:0 });
+const nuevo = () => ({ rem:remVacio(), bct:25, total:0, nv:nvVacio(), piso:1, vistos:2, acc:0, mh:[],
+  st:{ hechos:0, aceptados:0, nominas:0, eventos:0, bolsa:0, ganado:0, mejorDia:0, ops:0, mejorOp:0, sinHambre:0 },
+  ofertas:[], activos:[], dia:1, diaT:0, hoy:{ in:0, out:0 }, ayer:null, deuda:0, impagos:0, aumentos:{ ofi:0, srv:0, eje:0 }, enf:{}, hambre:0, comidos:0, comidaHoy:0, pausas:'normales', pos:{}, mk:null, ver:7,
+  animo:0, pend:null, efectos:[], rep:50, horario:'normal', marketing:'nada', prestamo:null, imp:null, ganImp:0, estrellas:{ ofi:0, srv:0, eje:0 }, premio:0, autoAcepta:true, media:0, cuanto:1, last:Date.now() });
+let S = nuevo();
+try {
+  const g = JSON.parse(localStorage.getItem('gatoscorp-v3'));
+  if (g) S = Object.assign(nuevo(), g, { rem:Object.assign(remVacio(), g.rem), nv:Object.assign(nvVacio(), g.nv), st:Object.assign(nuevo().st, g.st), aumentos:Object.assign(nuevo().aumentos, g.aumentos), estrellas:Object.assign(nuevo().estrellas, g.estrellas) });
+  else { const v = JSON.parse(localStorage.getItem('gatoscorp-v2')); if (v){ S.bct = (v.bct || 0) + 40; S.total = v.total || 0; Object.keys(S.nv).forEach(k => { if (v.nv && v.nv[k] !== undefined) S.nv[k] = v.nv[k]; }); S.nv.limp = Math.max(2, S.nv.limp); S.rem = Object.assign(remVacio(), v.rem); S.acc = v.acc || 0; } }
+} catch (e) {}
+if ((S.ver || 0) < 6){ S.ver = 6; S.mh = []; S.nv.escr = Math.max(2, S.nv.escr || 0); S.enf = S.enf || {}; S.pos = {}; S.ofertas = S.ofertas.filter(o => DEP[o.dep]); S.activos = S.activos.filter(o => DEP[o.dep]); if (S.evento && !DEP[S.evento.dep]) S.evento = null; S.estrellas = Object.assign({ ofi:0, srv:0, eje:0 }, S.estrellas); delete S.estrellas.limp; S.aumentos = Object.assign({ ofi:0, srv:0, eje:0 }, S.aumentos); delete S.aumentos.limp; S.st = Object.assign({ ops:0, mejorOp:0, sinHambre:0 }, S.st); }
+if ((S.ver || 0) < 7){ S.ver = 7; S.nv.amp = 3; S.nv.mueble = 1; }   // partidas viejas ya tienen la oficina grande
+const save = () => { S.last = Date.now(); try { localStorage.setItem('gatoscorp-v3', JSON.stringify(S)); } catch (e) {} };
+
+// ---------- la lógica de la empresa ----------
+const nv = id => S.nv[id] || 0;
+const hitos = n => HITOS.filter(h => n >= h).length;
+const extra = { limp:() => (1 + 0.25 * nv('escoba')) * (1 + 0.25 * nv('trapo')), escr:() => 1 + 0.25 * nv('compu'), srv:() => 1 + 0.25 * nv('frio'), ejec:() => 1 };
+const ESTILOS = ['Básico', 'Moderno', 'Elegante', 'De lujo'];
+const COSTE_REM = [800, 6000, 20000, 40000, 120000, 500000, 2e6, 8e6];
+const costeRem = p => COSTE_REM[p] * [1, 15, 180][S.rem[PISOS[p].id]];
+const remDe = id => 2 ** S.rem[PISOS[M[id].p].id];
+const QUE_REM = { sotano:'Limpieza x2', oficina:'Trading x2', cafe:'Comedor y descanso +50%', enfer:'Curan el doble', juntas:'+15% a todo', server:'Algoritmos x2', ejec:'Fondos x2', azotea:'Venta de luz x2' };
+const gatosTotal = () => nv('gere') + nv('limp') + nv('escr') + nv('ejec') + nv('coci') + nv('enfe') + nv('cafe') + Math.ceil(nv('srv') / 4);
+// enfermos: siguen cobrando pero no trabajan
+const enfDe = id => Math.min(nv(id), S.enf[id] || 0);
+const nvEff = id => Math.max(0, nv(id) - enfDe(id));
+const totalEnf = () => Object.keys(S.enf).reduce((a, k) => a + enfDe(k), 0);
+const higiene = () => Math.min(1, (limpieza() * 2 + 6) / Math.max(1, gatosTotal()));
+// el almuerzo
+const ALM0 = 50, ALM1 = 68;
+const almuerzo = () => S.diaT >= ALM0 && S.diaT < ALM1;
+const comedor = () => abierto(2) ? Math.min(6 * nvEff('coci'), 6 + 4 * nv('mesa')) * (1 + 0.5 * S.rem.cafe) : 0;
+const PAUSAS = { cortas:{ n:'Cortas', t:'+10% trabajo · −10% felicidad · más enfermos', ritmo:1.1, fel:-0.1, enf:0.015 }, normales:{ n:'Normales', t:'Pausas normales', ritmo:1, fel:0, enf:0 }, largas:{ n:'Largas', t:'−10% trabajo · +10% felicidad · menos enfermos', ritmo:0.9, fel:0.1, enf:-0.01 } };
+const descanso = () => Math.round((12 + 4 * nv('sofa') + (abierto(2) ? 4 + 2 * nv('mesa') : 0)) * (1 + 0.5 * S.rem.cafe) * (S.pausas === 'largas' ? 1.25 : S.pausas === 'cortas' ? 0.8 : 1));
+function felicidad(){ const g = Math.max(1, gatosTotal()), q = descanso() / g; let f = 0.5 + 0.5 * Math.min(1, q) + 0.25 * Math.max(0, Math.min(1, (q - 1) / 0.5)); f += S.animo + HORARIOS[S.horario].fel + PAUSAS[S.pausas].fel + (S.premio > 0 ? 0.1 : 0) + (S.dobleDias > 0 ? 0.12 : 0) - (S.diaT >= ALM1 ? S.hambre * 0.2 : 0) - (higiene() < 0.6 ? 0.1 : 0); if (S.deuda > 0) f -= 0.3; return Math.max(0.2, Math.min(1.4, f)); }
+const multi = () => (1 + 0.15 * S.rem.juntas) * (1 + 0.1 * nvEff('cafe')) * (1 + 0.05 * nv('trofeo')) * (1 + 0.1 * S.acc) * felicidad();
+// decisiones del jefe
+const HORARIOS = { normal:{ n:'Normal', t:'Todo normal', ritmo:1, fel:0, sal:1 }, extra:{ n:'Horas extra', t:'+30% trabajo · −15% felicidad · salarios +20%', ritmo:1.3, fel:-0.15, sal:1.2 }, corta:{ n:'Semana corta', t:'−15% trabajo · +15% felicidad', ritmo:0.85, fel:0.15, sal:1 } };
+const MARKETING = { nada:{ n:'Nada', t:'Sin gasto', ofertas:1, rep:0, coste:() => 0 }, folletos:{ n:'Folletos', t:'Más clientes · +1 ⭐ al día', ofertas:0.7, rep:1, coste:() => 30 + nomina() * 0.08 }, tele:{ n:'Anuncio en TV', t:'Muchos más clientes y VIP · +3 ⭐ al día', ofertas:0.5, rep:3, coste:() => 300 + nomina() * 0.25 } };
+const pagoRep = () => 0.6 + S.rep / 100 * 0.8;
+const ALQUILER = [15, 40, 120, 300, 700, 1800, 4500, 10000];
+const enUso = k => k === 1 || MEJ.some(m => m.p === k && nv(m.id) > 0);
+const alquiler = () => PISOS.reduce((a, P0, k) => a + (abierto(k) && enUso(k) ? ALQUILER[k] : 0), 0);
+const NOMBRES = ['Michi', 'Garfio', 'Pelusa', 'Bigotes', 'Luna', 'Tigre', 'Nieve', 'Canela', 'Simba', 'Kira', 'Oreo', 'Manchas', 'Sombra', 'Chispa'];
+// efectos de supervisión que frenan un departamento un rato
+const frenoDe = d => S.efectos.filter(e => e.dep === d && e.fin > Date.now()).reduce((a, e) => a * e.f, 1);
+const yo = d => d === 'ofi' ? (nv('mueble') ? 1.2 : 1) : 0;
+const ritmo = d => { const D = DEP[d], id = D.emp; return M[id].base * (nvEff(id) + yo(d)) * (almuerzo() ? 0.25 : 1) * PAUSAS[S.pausas].ritmo * 2 ** hitos(nv(id)) * extra[id]() * remDe(id) * multi() * frenoDe(d) * HORARIOS[S.horario].ritmo * (1 + 0.08 * S.estrellas[d]) * (1 + 0.1 * nivelCurso(d)); };
+const ventaLuz = () => nv('solar') * 450 * 2 ** hitos(nv('solar')) * 2 ** S.rem.azotea * (1 + 0.1 * S.acc);
+const depDeEmp = id => Object.keys(DEP).find(d => DEP[d].emp === id);
+const salarioEmp = id => { const d = depDeEmp(id); return SAL[id] * (1 + (d ? S.aumentos[d] : 0)) * HORARIOS[S.horario].sal; };
+const salarioDe = d => salarioEmp(DEP[d].emp);
+const nomina = () => Object.keys(SAL).reduce((a, id) => a + nv(id) * salarioEmp(id), 0) + Object.keys(DEP).reduce((a, d) => a + 2 * S.estrellas[d] * salarioDe(d), 0);
+const costeSeguro = () => S.seguro ? Math.round(nomina() * 0.04 + 25) : 0;
+const cuentas = () => ({ sal:nomina(), alq:alquiler(), pub:MARKETING[S.marketing].coste(), pre:S.prestamo ? S.prestamo.cuota : 0, com:S.comidaHoy || 0, seg:costeSeguro(), soc:S.socio ? Math.round(S.hoy.in * 0.15) : 0 });
+const totalCuentas = c => c.sal + c.alq + c.pub + c.pre + (c.com || 0) + (c.seg || 0) + (c.soc || 0);
+const DIA = 120;  // segundos que dura un día de trabajo
+const horasFuera = () => 2 + nv('antena');
+const abierto = p => S.total >= PISOS[p].abre;
+const depAbierto = d => abierto(DEP[d].p) && (nv(DEP[d].emp) > 0 || d === 'ofi');
+const capacidad = d => 2 + Math.floor(S.rem[PISOS[DEP[d].p].id] / 2);
+function costeDe(m, k){ const n = nv(m.id); let t = 0; for (let q = 0; q < k; q++) t += Math.ceil(m.c0 * m.r ** (n + q)); return t; }
+function cuantos(m){ let tope = m.max ? m.max - nv(m.id) : 1e9; if (m.id === 'escr') tope = Math.min(tope, capOfi() - nv('escr')); if (m.id === 'amp' && !nv('mueble')) tope = 0; if (tope <= 0) return 0; if (S.cuanto !== 'max') return Math.min(S.cuanto, tope); let k = 0; while (k < tope && costeDe(m, k + 1) <= S.bct) k++; return Math.max(1, k); }
+function ganar(v){ S.bct += v; S.total += v; S.st.ganado += v; S.hoy.in += v; }
+const accionesPosibles = () => Math.floor(4 * Math.sqrt(S.total / 1e6));
+
+// ---------- misiones ----------
+const MISIONES = [
+  ['Firma la orden de un cliente',         () => S.st.aceptados, 1, 30],
+  ['Haz una operación en el Mercado',      () => S.st.ops, 1, 50],
+  ['Termina 3 órdenes',                    () => S.st.hechos, 3, 80],
+  ['Ten 5 traders',                        () => nv('escr'), 5, 200],
+  ['Paga las cuentas de un día',           () => S.st.nominas, 1, 100],
+  ['Gana 300 en una operación',            () => S.st.mejorOp, 300, 400],
+  ['Abre la cocina',                       () => abierto(2) ? 1 : 0, 1, 600],
+  ['Que todos almuercen un día',           () => S.st.sinHambre, 1, 800],
+  ['Contrata una secretaria',              () => nv('secre'), 1, 1500],
+  ['Abre la enfermería',                   () => abierto(3) ? 1 : 0, 1, 2000],
+  ['Resuelve 5 asuntos como jefe',         () => S.st.eventos, 5, 2500],
+  ['Llega a 70 de reputación',             () => S.rep, 70, 3000],
+  ['Abre la sala de análisis',             () => abierto(4) ? 1 : 0, 1, 5000],
+  ['Termina 25 órdenes',                   () => S.st.hechos, 25, 6000],
+  ['Elige un empleado del mes',            () => S.st.mes ? 1 : 0, 1, 4000],
+  ['Remodela un piso',                     () => Object.values(S.rem).some(v => v >= 1) ? 1 : 0, 1, 8000],
+  ['Gana 10K en una operación',            () => S.st.mejorOp, 10000, 15000],
+  ['Abre la sala de algoritmos',           () => abierto(5) ? 1 : 0, 1, 25000],
+  ['Gana 50K en un solo día',              () => S.st.mejorDia, 50000, 40000],
+  ['Abre fondos de inversión',             () => abierto(6) ? 1 : 0, 1, 100000],
+  ['Termina 100 órdenes',                  () => S.st.hechos, 100, 150000],
+  ['Abre la azotea',                       () => abierto(7) ? 1 : 0, 1, 500000],
+  ['Deja un piso de lujo',                 () => Object.values(S.rem).some(v => v >= 3) ? 1 : 0, 1, 800000],
+  ['Cumple una meta de la junta',          () => S.st.metas || 0, 1, 3000],
+  ['Contrata un gerente',                  () => nv('gere'), 1, 20000],
+  ['Sal a bolsa una vez',                  () => S.st.bolsa, 1, 2e6],
+];
+function mision(k){
+  if (k < MISIONES.length){ const [t, f, meta, prem] = MISIONES[k]; return { t, v:f(), meta, prem }; }
+  const e = k - MISIONES.length, tipo = e % 4, n = Math.floor(e / 4);
+  if (tipo === 0){ const meta = 1e5 * 4 ** n; return { t:`Gana ${fmt(meta)} en un solo día`, v:S.st.mejorDia, meta, prem:meta * 0.5 }; }
+  if (tipo === 1){ const meta = 150 * 2 ** n; return { t:`Termina ${fmt(meta)} órdenes`, v:S.st.hechos, meta, prem:2e5 * 3 ** n }; }
+  if (tipo === 2){ const meta = 2 + 2 * n; return { t:`Cumple ${meta} metas de la junta`, v:S.st.metas || 0, meta, prem:1e5 * 3 ** n }; }
+  const meta = 1 + n; return { t:`Llega al año ${meta + 1} de la empresa`, v:anio() - 1, meta, prem:3e5 * 3 ** n };
+}
+function visibles(){ const r = []; for (let k = 0; r.length < 3 && k < 500; k++) if (!S.mh.includes(k)) r.push(k); return r; }
+const listas = () => visibles().filter(k => { const m = mision(k); return m.v >= m.meta; }).length;
+
+// ---------- dibujo isométrico ----------
+const C = $('lienzo'), XM = C.getContext('2d'); let X = XM;
+const IMG = { pj:new Image(), mon:new Image() }; IMG.pj.src = 'personajes.webp'; IMG.mon.src = 'moneda.png';
+const NREF = 11, KR = NREF / 8, LINEA = '#5a3d2b';
+let N = NREF, K = KR;   // tamaño de la sala que se ve (la oficina crece al ampliarla)
+const TAM_OFI = [4, 6, 8, 11];
+const tamPiso = p => PISOS[p].id === 'oficina' ? TAM_OFI[Math.min(3, nv('amp'))] : NREF;
+function fijarN(){ const n = tamPiso(S.piso); if (n === N && (!G || G.nK === n)) return; N = n; K = N / 8; NC = N * RES; rejilla = new Uint8Array(NC * NC); rejK = ''; fondo = null; if (G){ G.oy = G.oy0 + (NREF - N) * G.tw / 4; G.nK = n; } }
+const Q = (i, j, z = 0) => P(i * K, j * K, z);
+let G = null;
+function medir(){
+  const r = $('escena').getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1);
+  C.width = Math.round(r.width * d); C.height = Math.round(r.height * d);
+  const W = r.width - 46, H = r.height;   // a la derecha va el ascensor
+  const tw = Math.min((W * 0.97) / NREF, (H - 80) / (NREF / 2 + 0.55 * 3.4));
+  const V = tw * 0.55, hw = tw / 2, hh = tw / 4, alto = NREF * tw / 2 + V * 3.6;
+  const oy = Math.max(30, (H - 66 - alto) / 2 + 16) + V * 2.0;
+  G = { W:r.width, H, d, tw, V, hw, hh, cx:W / 2 + 2, oy, cw:$('escena').clientWidth, ch:$('escena').clientHeight };
+  fondo = null; rejK = ''; G.oy0 = G.oy; G.nK = -1; fijarN();
+  const b = Math.max(22, Math.min(34, (H - 30) / PISOS.length - 4)); $('ascensor').style.setProperty('--b', b + 'px');
+}
+const P = (i, j, z = 0) => [G.cx + (i - j) * G.hw, G.oy + (i + j) * G.hh - z];
+function poli(pts, color, borde = true){ X.beginPath(); X.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) X.lineTo(pts[k][0], pts[k][1]); X.closePath(); if (color){ X.fillStyle = color; X.fill(); } if (borde){ X.strokeStyle = LINEA; X.lineWidth = 1.3; X.lineJoin = 'round'; X.stroke(); } }
+function caja(i, j, z, si, sj, h, arriba, izq, der){
+  poli([P(i, j + sj, z), P(i + si, j + sj, z), P(i + si, j + sj, z + h), P(i, j + sj, z + h)], izq);
+  poli([P(i + si, j, z), P(i + si, j + sj, z), P(i + si, j + sj, z + h), P(i + si, j, z + h)], der);
+  poli([P(i, j, z + h), P(i + si, j, z + h), P(i + si, j + sj, z + h), P(i, j + sj, z + h)], arriba);
+}
+const enParedD = (i0, i1, z0, z1, c) => poli([P(i0, 0, z0), P(i1, 0, z0), P(i1, 0, z1), P(i0, 0, z1)], c);
+const enParedI = (j0, j1, z0, z1, c) => poli([P(0, j0, z0), P(0, j1, z0), P(0, j1, z1), P(0, j0, z1)], c);
+const ventanaD = (i0, i1) => { const V = G.V; enParedD(i0, i1, V * 0.95, V * 2.0, '#bfe3f0'); const m = (i0 + i1) / 2; enParedD(m - 0.05, m + 0.05, V * 0.95, V * 2.0, '#fff'); };
+
+// ---------- cómo se ve cada piso ----------
+const ESTILO = {
+  sotano: { paredI:'#e3cfae', paredD:'#efdcbc', suelo:['#b9a68a', '#c2af93'], borde:'#9a8568' },
+  oficina:{ paredI:'#9fd3c2', paredD:'#b5e2d3', suelo:['#4f9f9a', '#5aaba5'], borde:'#3b7c78' },
+  cafe:   { paredI:'#f6e3b4', paredD:'#fbeec8', suelo:['#f4f1ea', '#e3ddd2'], borde:'#c9a77a' },
+  enfer:  { paredI:'#d4ecf7', paredD:'#e4f3fa', suelo:['#f2f6f8', '#e2eaee'], borde:'#8fb4c6' },
+  juntas: { paredI:'#f2cf6a', paredD:'#f8dc86', suelo:['#f0c27a', '#e7b569'], borde:'#c99350', tablas:true },
+  server: { paredI:'#41507a', paredD:'#4f5f8c', suelo:['#8a94a6', '#7f899b'], borde:'#5c6578' },
+  ejec:   { paredI:'#f09866', paredD:'#f7ac7d', suelo:['#a65a33', '#b2663d'], borde:'#7d4024', tablas:true },
+  azotea: { paredI:null, paredD:null, suelo:['#c9c6c0', '#d3d0ca'], borde:'#9a958d' },
+};
+// paredes y suelos nuevos al remodelar (estilo 2 y 3)
+const ESTILO2 = {
+  sotano: { paredI:'#d9e6ee', paredD:'#e6f0f5', suelo:['#5aaba5', '#4f9f9a'] },
+  oficina:{ paredI:'#cfe3f5', paredD:'#dcecf9', suelo:['#e9e2d6', '#ddd4c5'] },
+  cafe:   { paredI:'#f5d6dc', paredD:'#fae3e7', suelo:['#e8c49a', '#dcb586'] },
+  enfer:  { paredI:'#cfe9e4', paredD:'#def3ef', suelo:['#dfeff7', '#cfe3ee'] },
+  juntas: { paredI:'#e6d6f5', paredD:'#efe3fa', suelo:['#c98f5a', '#bc8350'] },
+  server: { paredI:'#26304d', paredD:'#2f3a5c', suelo:['#b8c3d6', '#aab6cb'] },
+  ejec:   { paredI:'#4b3a5e', paredD:'#5a476f', suelo:['#2f2a3a', '#3a3447'] },
+  azotea: { suelo:['#9fd39a', '#8fc78a'] },
+};
+const limpieza = () => (nv('escoba') + nvEff('limp') + 2 * nv('trapo')) * 2 ** S.rem.sotano;
+let fondo = null, fondoK = '';
+function claveFondo(p, cerrado){ const id = PISOS[p].id; return [p, N, cerrado, S.rem[id], G.W, G.H, id === 'sotano' ? Math.min(N * N, nv('limp') * 8) + '|' + Math.min(25, limpieza()) : '', id === 'juntas' ? Math.min(1, nv('proy')) : '', id === 'server' ? Math.min(3, nv('frio')) : '', id === 'ejec' ? Math.min(2, Math.floor(nv('trofeo') / 3)) : ''].join('|'); }
+function hornear(p, cerrado){
+  fondo = document.createElement('canvas'); fondo.width = C.width; fondo.height = C.height;
+  const c = fondo.getContext('2d'); c.setTransform(G.d, 0, 0, G.d, 0, 0); X = c;
+  const { W, H, V } = G, id = PISOS[p].id, rem = S.rem[id], E = rem >= 2 ? Object.assign({}, ESTILO[id], ESTILO2[id], { tablas:ESTILO[id].tablas && id !== 'sotano' }) : ESTILO[id];
+  const cielo = c.createLinearGradient(0, 0, 0, H); cielo.addColorStop(0, '#bfe0f0'); cielo.addColorStop(1, '#e8f4f8'); c.fillStyle = cielo; c.fillRect(0, 0, W, H);
+  let sem = 11 + p; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 9; k++){ const w = W * (0.12 + rnd() * 0.12), x = rnd() * W - w / 2, h = H * (0.25 + rnd() * 0.35), y = H * 0.62 - h;
+    c.fillStyle = k % 2 ? '#e6edf1' : '#dbe5ea'; c.strokeStyle = '#b8c6cf'; c.lineWidth = 1.2; c.fillRect(x, y, w, h + H); c.strokeRect(x, y, w, h + H);
+    c.fillStyle = '#c3d3dc'; for (let yy = y + 10; yy < H * 0.62; yy += 16) for (let xx = x + 7; xx < x + w - 10; xx += 14) c.fillRect(xx, yy, 7, 9); }
+  // la fachada de debajo (el edificio sigue hacia abajo)
+  const T = V * 0.28, F = V * 1.3;
+  poli([P(0, N, -T - F), P(N, N, -T - F), P(N, N, -T), P(0, N, -T)], p === 0 ? '#bdb2a3' : '#e9dcc9');
+  poli([P(N, 0, -T - F), P(N, N, -T - F), P(N, N, -T), P(N, 0, -T)], p === 0 ? '#cfc4b5' : '#f3e8d7');
+  if (p > 0) for (let k = 0; k < Math.floor((N - 0.6) / 1.9); k++){ const a = 0.6 + k * 1.9; poli([P(a, N, -T - F * 0.8), P(a + 1.2, N, -T - F * 0.8), P(a + 1.2, N, -T - F * 0.25), P(a, N, -T - F * 0.25)], '#a9d3e6'); poli([P(N, a, -T - F * 0.8), P(N, a + 1.2, -T - F * 0.8), P(N, a + 1.2, -T - F * 0.25), P(N, a, -T - F * 0.25)], '#b9dcec'); }
+  else poli([P(N, 5.6, -T - F), P(N, 7.2, -T - F), P(N, 7.2, -T - F * 0.25), P(N, 5.6, -T - F * 0.25)], '#8a8f96');
+  if (p === 1){ const [x, y] = P(0.5, N, -T - F * 0.2); c.save(); c.translate(x, y); c.transform(1, 0.5, 0, 1, 0, 0); c.fillStyle = '#fffaf0'; c.strokeStyle = LINEA; c.lineWidth = 1.5; c.fillRect(0, 0, G.hw * Math.min(4.2, N - 0.8), F * 0.42); c.strokeRect(0, 0, G.hw * Math.min(4.2, N - 0.8), F * 0.42); c.fillStyle = LINEA; c.font = `700 ${Math.round(F * 0.3)}px Fredoka,sans-serif`; c.textAlign = 'center'; c.fillText('GATOS CORP', G.hw * 2.1, F * 0.32); c.restore(); }
+  poli([P(0, N, -T), P(N, N, -T), P(N, N, 0), P(0, N, 0)], E.borde);
+  poli([P(N, 0, -T), P(N, N, -T), P(N, N, 0), P(N, 0, 0)], E.borde);
+  const WH = V * 2.6;
+  if (E.paredI){
+    poli([P(0, 0), P(0, N), P(0, N, WH), P(0, 0, WH)], cerrado ? '#d8d2ca' : E.paredI);
+    poli([P(0, 0), P(N, 0), P(N, 0, WH), P(0, 0, WH)], cerrado ? '#e4dfd8' : E.paredD);
+    if (rem >= 2 && !cerrado){ const z = V * 0.45, cz = '#00000022'; poli([P(0, 0), P(0, N), P(0, N, z), P(0, 0, z)], cz, false); poli([P(0, 0), P(N, 0), P(N, 0, z), P(0, 0, z)], cz, false); }
+    poli([P(0, 0, WH), P(N, 0, WH), P(N, -0.25, WH), P(-0.25, -0.25, WH), P(-0.25, N, WH), P(0, N, WH)], rem >= 3 && !cerrado ? '#f2c14e' : '#fff5e6');
+  }
+  const lim = id === 'sotano' ? Math.min(N * N, nv('limp') * 8) : N * N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++){
+    let col = E.suelo[(i + j) % 2];
+    if (E.tablas) col = E.suelo[(i + (j >> 1)) % 2];
+    if (id === 'sotano'){ const orden = (N - 1 - i) + (N - 1 - j) * N; if (orden < lim) col = (i + j) % 2 ? '#5aaba5' : '#4f9f9a'; }
+    if (cerrado) col = (i + j) % 2 ? '#d3cdc4' : '#ccc6bc';
+    c.beginPath(); const a = P(i, j), b = P(i + 1, j), d = P(i + 1, j + 1), e = P(i, j + 1); c.moveTo(...a); c.lineTo(...b); c.lineTo(...d); c.lineTo(...e); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = '#00000018'; c.lineWidth = 1; c.stroke();
+  }
+  poli([P(0, 0), P(N, 0), P(N, N), P(0, N)], null);
+  if (!cerrado && rem >= 1 && id !== 'azotea'){   // alfombra
+    const col = { sotano:'#e9c46a', oficina:'#7aa6d6', cafe:'#f29bb0', enfer:'#8fd3c7', juntas:'#b48ad6', server:'#5ac8e6', ejec:'#c0392b' }[id];
+    poli([Q(2.2, 5.6, 1), Q(5.8, 5.6, 1), Q(5.8, 7.6, 1), Q(2.2, 7.6, 1)], col); poli([Q(2.5, 5.85, 1.5), Q(5.5, 5.85, 1.5), Q(5.5, 7.35, 1.5), Q(2.5, 7.35, 1.5)], null);
+  }
+  if (!cerrado && rem >= 1 && id === 'azotea'){ poli([Q(5.2, 4.6, 1), Q(7.6, 4.6, 1), Q(7.6, 7.0, 1), Q(5.2, 7.0, 1)], '#5ab36a'); }
+  if (!cerrado) decorarParedes(id, c);
+  if (!cerrado && rem >= 1 && ESTILO[id].paredI){   // cuadros en las paredes
+    [[0.4, 1.0], [7.0, 7.6]].forEach(([a, b], k) => { enParedI(N - 1.6 + k * 0, N - 0.6, V * 1.1, V * 1.9, '#fff8e8'); });
+    enParedI(N - 1.45, N - 0.75, V * 1.25, V * 1.75, ['#f29bb0', '#7aa6d6', '#e9c46a', '#e0566a', '#6abf7a', '#b48ad6', '#f2c14e', '#5ac8e6'][PISOS.findIndex(x => x.id === id)]);
+  }
+  if (!cerrado && rem >= 3 && ESTILO[id].paredI){   // letrero dorado
+    const [x, y] = Q(3.2, 0, V * 2.25); c.save(); c.translate(x, y); c.transform(1, -0.5, 0, 1, 0, 0); c.font = `700 ${Math.round(V * 0.4)}px Fredoka,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#f2c14e'; c.strokeStyle = LINEA; c.lineWidth = 3; c.strokeText('★ GATOS CORP ★', 0, 0); c.fillText('★ GATOS CORP ★', 0, 0); c.restore();
+  }
+  X = XM;
+}
+function decorarParedes(id, c){
+  const pI = (a, b, z0, z1, col) => enParedI(a * K, b * K, z0, z1, col), pD = (a, b, z0, z1, col) => enParedD(a * K, b * K, z0, z1, col), vD = (a, b) => ventanaD(a * K, b * K);
+  const V = G.V, WH = V * 2.6;
+  if (id === 'sotano'){
+    const manchas = Math.max(0, 1 - limpieza() / 25);
+    if (manchas > 0){ c.globalAlpha = manchas * 0.75; [[1.2, 1.4, 0.9], [4.5, 1.9, 0.7], [6.6, 1.2, 1.1]].forEach(([a, z, s]) => poli([Q(a, 0, WH - V * 0.1), Q(a + s, 0, WH - V * 0.1), Q(a + s * 0.7, 0, WH - V * z), Q(a + s * 0.3, 0, WH - V * (z + 0.4))], '#c7a77c', false)); [[2, 1.6, 0.8], [5.5, 1.2, 1]].forEach(([a, z, s]) => poli([Q(0, a, WH - V * 0.1), Q(0, a + s, WH - V * 0.1), Q(0, a + s * 0.6, WH - V * z), Q(0, a + s * 0.2, WH - V * (z + 0.5))], '#bf9e72', false)); c.globalAlpha = 1; }
+    vD(5, 7);
+  } else if (id === 'oficina'){
+    if (nv('amp') >= 2){ pI(0.9, 3.5, V * 0.85, V * 2.15, '#2b2f3a'); pI(1.0, 3.4, V * 0.95, V * 2.05, '#141a24'); pI(4.2, 5.6, V * 1.0, V * 1.9, '#fff8e8'); } else if (nv('amp') === 1) pI(2.5, 5.0, V * 1.0, V * 1.9, '#fff8e8'); vD(4.8, 7);
+  } else if (id === 'cafe'){
+    vD(5.2, 7.4); for (let k = 0; k < 6; k++) pD(0.8 + k * 0.7, 1.45 + k * 0.7, V * 0.75, V * 1.3, k % 2 ? '#ffffff' : '#bfe3f0'); pI(2, 3.4, V * 1.2, V * 1.9, '#fff3d6');
+    const [x, y] = Q(0, 5.4, V * 1.7); c.fillStyle = '#fff'; c.strokeStyle = LINEA; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, G.tw * 0.32, G.tw * 0.36, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - G.tw * 0.22); c.moveTo(x, y); c.lineTo(x + G.tw * 0.15, y + 2); c.stroke();
+  } else if (id === 'enfer'){
+    vD(5, 7); pD(1.4, 2.6, V * 1.2, V * 2.2, '#ffffff'); pD(1.85, 2.15, V * 1.35, V * 2.05, '#e0566a'); pD(1.55, 2.45, V * 1.55, V * 1.85, '#e0566a');
+    pI(3.2, 4.6, V * 1.1, V * 1.9, '#eaf6ff'); poli([Q(0, 3.3, V * 1.5), Q(0, 3.7, V * 1.5), Q(0, 3.85, V * 1.75), Q(0, 4.0, V * 1.3), Q(0, 4.15, V * 1.5), Q(0, 4.5, V * 1.5)], null, true);
+  } else if (id === 'juntas'){
+    pI(1.2, 2.4, V * 1.1, V * 1.9, '#ffffff'); pI(2.8, 4, V * 1.1, V * 1.9, '#ffffff'); vD(5, 7);
+    if (nv('proy')){ pD(1.2, 3.8, V * 0.8, V * 2.2, '#fbfbfb'); poli([Q(1.6, 0, V * 1.1), Q(2.2, 0, V * 1.5), Q(2.8, 0, V * 1.3), Q(3.4, 0, V * 1.9)], null); }
+    else pD(2, 3.6, V * 1.0, V * 2.0, '#ffffff');
+  } else if (id === 'server'){
+    for (let k = 0; k < Math.min(3, nv('frio')); k++) pD(1 + k * 2.2, 2.6 + k * 2.2, V * 1.6, V * 2.2, '#e9eef5');
+    pI(5, 6.2, V * 1.2, V * 2.0, '#2c3655');
+  } else if (id === 'ejec'){
+    vD(5, 7); pI(1, 2.2, V * 1.2, V * 2.0, '#f8e7c7'); pI(2.6, 3.8, V * 1.2, V * 2.0, '#f8e7c7');
+  }
+}
+
+// ---------- muebles (cada uno guarda el espacio que ocupa en r) ----------
+const MAD = ['#f3c98b', '#e0ad66', '#c99350'], MADO = ['#8a5a3a', '#6e4429', '#5c381f'];
+function escritorio(i, j, sentado, ejecutivo, detras){
+  const V = G.V, sx = ejecutivo ? 1.9 : 1.5, c = ejecutivo ? MADO : MAD, pantalla = nv('compu') >= 3 ? '#9fe0ff' : '#7fc4e0', doble = nv('compu') >= 6;
+  const lista = [];
+  lista.r = [i, j - (detras ? 0.6 : 0), sx, 1.5 + (detras ? 0.6 : 0)];
+  if (detras) lista.push({ d:i + j + 0.1, f:() => { caja(i + 0.5, j - 0.55, 0, 0.5, 0.5, V * 0.32, '#3f6f8f', '#335c78', '#2b5068'); detras(); } });
+  lista.push({ d:i + j + 0.6, f:() => { caja(i, j, 0, sx, 0.9, V * 0.55, ...c);
+    const mon = a => { caja(i + a, j + 0.1, V * 0.55, 0.55, 0.1, V * 0.42, '#3e4450', '#2f333d', '#4a5060'); poli([P(i + a + 0.05, j + 0.2, V * 0.62), P(i + a + 0.5, j + 0.2, V * 0.62), P(i + a + 0.5, j + 0.2, V * 0.9), P(i + a + 0.05, j + 0.2, V * 0.9)], pantalla); };
+    mon(doble ? 0.15 : 0.45); if (doble) mon(0.8);
+    if (PISOS[S.piso].id === 'oficina'){ X.strokeStyle = (Math.floor(i * 3 + j) % 2) ? '#2fd36a' : '#ff6b6b'; X.lineWidth = 1.2; X.beginPath(); for (let t = 0; t <= 5; t++){ const a = (doble ? 0.18 : 0.48) + t * 0.08, z = V * (0.7 + 0.12 * (0.5 + 0.5 * Math.sin(reloj * 1.3 + t * 1.7 + i * 2 + j))); const [x, y] = P(i + a, j + 0.2, z); t ? X.lineTo(x, y) : X.moveTo(x, y); } X.stroke(); }
+    caja(i + 0.45, j + 0.42, V * 0.55, 0.6, 0.22, V * 0.04, '#e8e8e8', '#bbb', '#ccc'); } });
+  if (sentado) lista.push({ d:i + j + 1.5, f:() => sentado() });
+  const s1 = ejecutivo ? ['#3a2a28', '#2a1d1b', '#31221f'] : ['#3f6f8f', '#335c78', '#2b5068'];
+  lista.push({ d:i + j + 1.6, f:() => { caja(i + 0.5, j + 1.05, 0, 0.5, 0.5, V * 0.32, ...s1); caja(i + 0.5, j + 1.48, V * 0.32, 0.5, 0.1, V * 0.5, ...s1); } });
+  return lista;
+}
+const planta = (i, j) => ({ r:[i, j, 0.5, 0.5], d:i + j + 0.5, f:() => { const V = G.V; caja(i, j, 0, 0.5, 0.5, V * 0.4, '#c77a4a', '#a65f35', '#b86c3f'); const [x, y] = P(i + 0.25, j + 0.25, V * 0.95); X.fillStyle = '#5fb86a'; X.strokeStyle = LINEA; X.lineWidth = 1.3; [[0, 0, 0.42], [-0.3, 0.15, 0.3], [0.3, 0.15, 0.3]].forEach(([a, b, r]) => { X.beginPath(); X.arc(x + a * G.tw, y + b * G.tw, r * G.tw, 0, 7); X.fill(); X.stroke(); }); } });
+const agua = (i, j) => ({ r:[i, j, 0.55, 0.55], d:i + j + 0.55, f:() => { const V = G.V; caja(i, j, 0, 0.55, 0.55, V * 0.9, '#f4f4f4', '#d8d8d8', '#e8e8e8'); const [x, y] = P(i + 0.27, j + 0.27, V * 1.25); X.fillStyle = '#8cc8ec'; X.strokeStyle = LINEA; X.beginPath(); X.ellipse(x, y, G.tw * 0.2, G.tw * 0.26, 0, 0, 7); X.fill(); X.stroke(); } });
+const estante = (i, j) => ({ r:[i, j, 0.5, 1.4], d:i + j + 0.95, f:() => { const V = G.V; caja(i, j, 0, 0.5, 1.4, V * 1.7, '#efe6d8', '#d9cdb9', '#e5dac8'); for (let k = 0; k < 3; k++) for (let b = 0; b < 4; b++) poli([P(i + 0.5, j + 0.15 + b * 0.3, V * (0.25 + k * 0.5)), P(i + 0.5, j + 0.38 + b * 0.3, V * (0.25 + k * 0.5)), P(i + 0.5, j + 0.38 + b * 0.3, V * (0.6 + k * 0.5)), P(i + 0.5, j + 0.15 + b * 0.3, V * (0.6 + k * 0.5))], ['#e06a5a', '#5a9ad6', '#f2c14e', '#6abf7a'][(k + b) % 4]); } });
+const caja2 = (i, j, s) => ({ r:[i, j, s, s * 0.9], d:i + j + s * 0.95, f:() => { const V = G.V; caja(i, j, 0, s, s * 0.9, V * s * 0.8, '#e2b77d', '#c99a5c', '#d6a86c'); poli([P(i + s * 0.45, j, V * s * 0.8), P(i + s * 0.55, j, V * s * 0.8), P(i + s * 0.55, j + s * 0.9, V * s * 0.8), P(i + s * 0.45, j + s * 0.9, V * s * 0.8)], '#f0d9a8'); } });
+const papel = (i, j) => ({ d:i + j, f:() => poli([P(i, j, 1), P(i + 0.35, j, 1), P(i + 0.35, j + 0.25, 1), P(i, j + 0.25, 1)], '#ffffff') });
+const vaso = (i, j) => ({ r:[i, j, 0.18, 0.18], d:i + j + 0.18, f:() => caja(i, j, 0, 0.18, 0.18, G.V * 0.3, '#f6f0e6', '#d9cfbf', '#e8dfd0') });
+const palet = (i, j) => ({ r:[i, j, 1.08, 1.1], d:i + j + 1.1, f:() => { const V = G.V; for (let k = 0; k < 3; k++) caja(i + k * 0.4, j, 0, 0.28, 1.1, V * 0.18, '#b98552', '#8f6337', '#a3713f'); } });
+const viejo = (i, j) => ({ r:[i, j, 1.3, 0.8], d:i + j + 1.05, f:() => { const V = G.V; caja(i, j, 0, 1.3, 0.8, V * 0.55, ...MADO); caja(i + 0.4, j + 0.05, V * 0.55, 0.6, 0.55, V * 0.5, '#d8d2c4', '#b7b0a2', '#c9c2b4'); poli([P(i + 0.45, j + 0.6, V * 0.65), P(i + 0.95, j + 0.6, V * 0.65), P(i + 0.95, j + 0.6, V * 0.95), P(i + 0.45, j + 0.6, V * 0.95)], '#6e8a8a'); } });
+const archivador = (i, j) => ({ r:[i, j, 0.6, 0.6], d:i + j + 0.6, f:() => caja(i, j, 0, 0.6, 0.6, G.V * 1.2, '#8a7a6a', '#6e5f50', '#7c6c5c') });
+const cubo = (i, j) => ({ r:[i, j, 0.4, 0.4], d:i + j + 0.4, f:() => { const V = G.V; caja(i, j, 0, 0.4, 0.4, V * 0.35, '#5a9ad6', '#3f7cb8', '#4a8ac8'); const [x, y] = P(i + 0.3, j + 0.1, V * 0.3), [x2, y2] = P(i + 0.3, j + 0.1, V * 1.4); X.strokeStyle = '#a0703f'; X.lineWidth = 3; X.beginPath(); X.moveTo(x, y); X.lineTo(x2, y2); X.stroke(); } });
+const impresora = (i, j) => ({ r:[i, j, 0.8, 0.7], d:i + j + 0.75, f:() => { const V = G.V; caja(i, j, 0, 0.8, 0.7, V * 0.75, '#e9e9e9', '#c9c9c9', '#d9d9d9'); caja(i + 0.1, j + 0.1, V * 0.75, 0.6, 0.5, V * 0.12, '#cfcfcf', '#aaa', '#bbb'); } });
+const mesaJuntas = (i, j) => ({ r:[i, j, 3.2, 1.4], d:i + j + 2.3, f:() => caja(i, j, 0, 3.2, 1.4, G.V * 0.55, ...MAD) });
+const sillaJ = (i, j, gato) => ({ r:[i, j, 0.5, 0.5], d:i + j + 0.5, f:() => { caja(i, j, 0, 0.5, 0.5, G.V * 0.35, '#f2c14e', '#d6a332', '#e3b23f'); if (gato) gato(); } });
+const cafetera = (i, j) => ({ r:[i, j, 1.0, 0.6], d:i + j + 0.8, f:() => { const V = G.V; caja(i, j, 0, 1.0, 0.6, V * 0.7, ...MAD); caja(i + 0.2, j + 0.1, V * 0.7, 0.4, 0.35, V * 0.45, '#3e3e46', '#2c2c33', '#36363e'); caja(i + 0.65, j + 0.2, V * 0.7, 0.15, 0.15, V * 0.18, '#fff', '#ddd', '#eee'); } });
+const sofa = (i, j, gato, col = ['#f27a45', '#d0602f', '#e06c3a'], largo = 0.9) => ({ r:[i, j, 0.9, largo], d:i + j + 0.45 + largo / 2, f:() => { const V = G.V; caja(i, j, 0, 0.9, largo, V * 0.35, ...col); caja(i, j, V * 0.35, 0.22, largo, V * 0.35, ...col); if (gato) gato(); } });
+const mesita = (i, j) => ({ r:[i, j, 1.0, 0.6], d:i + j + 0.8, f:() => { const V = G.V; caja(i, j, 0, 1.0, 0.6, V * 0.28, '#fbfbfb', '#dcdcdc', '#ebebeb'); caja(i + 0.3, j + 0.15, V * 0.28, 0.15, 0.15, V * 0.15, '#f2c14e', '#d6a332', '#e3b23f'); } });
+const snacks = (i, j) => ({ r:[i, j, 0.8, 0.6], d:i + j + 0.7, f:() => { const V = G.V; caja(i, j, 0, 0.8, 0.6, V * 1.6, '#ef5b4c', '#cf4335', '#df4f40'); poli([P(i + 0.1, j + 0.6, V * 0.5), P(i + 0.7, j + 0.6, V * 0.5), P(i + 0.7, j + 0.6, V * 1.45), P(i + 0.1, j + 0.6, V * 1.45)], '#bfe8f5'); for (let k = 0; k < 3; k++) for (let b = 0; b < 3; b++) poli([P(i + 0.15 + b * 0.18, j + 0.6, V * (0.62 + k * 0.28)), P(i + 0.28 + b * 0.18, j + 0.6, V * (0.62 + k * 0.28)), P(i + 0.28 + b * 0.18, j + 0.6, V * (0.78 + k * 0.28)), P(i + 0.15 + b * 0.18, j + 0.6, V * (0.78 + k * 0.28))], ['#f2c14e', '#6abf7a', '#e06a9a'][(k + b) % 3]); } });
+const rascador = (i, j, gato) => ({ r:[i, j, 0.7, 0.7], d:i + j + 0.7, f:() => { const V = G.V; caja(i, j, 0, 0.7, 0.7, V * 0.15, '#f7a8c0', '#d987a0', '#e898b0'); caja(i + 0.25, j + 0.25, V * 0.15, 0.2, 0.2, V * 1.0, '#e8c99a', '#c9a77a', '#d9b88a'); caja(i + 0.05, j + 0.05, V * 1.15, 0.6, 0.6, V * 0.15, '#f7a8c0', '#d987a0', '#e898b0'); if (gato) gato(); } });
+const rack = (i, j) => ({ r:[i, j, 0.7, 1.0], d:i + j + 0.85, f:() => { const V = G.V; caja(i, j, 0, 0.7, 1.0, V * 1.8, '#2d3142', '#1f2230', '#272a3a'); for (let k = 0; k < 6; k++){ const on = (Math.floor(reloj * 3 + i * 7 + j * 3 + k * 5) % 4) !== 0; poli([P(i + 0.7, j + 0.15, V * (0.2 + k * 0.27)), P(i + 0.7, j + 0.85, V * (0.2 + k * 0.27)), P(i + 0.7, j + 0.85, V * (0.32 + k * 0.27)), P(i + 0.7, j + 0.15, V * (0.32 + k * 0.27))], '#3a3f55', false); const [x, y] = P(i + 0.7, j + 0.25 + (k % 2) * 0.3, V * (0.26 + k * 0.27)); X.fillStyle = on ? (k % 3 ? '#5ee68a' : '#3fc8ff') : '#264a33'; X.fillRect(x - 1.5, y - 1.5, 3, 3); } } });
+const trofeos = (i, j, n = 3) => ({ r:[i, j, 1.4, 0.45], d:i + j + 0.92, f:() => { const V = G.V; caja(i, j, 0, 1.4, 0.45, V * 0.6, ...MADO); for (let k = 0; k < n; k++){ const [x, y] = P(i + 0.3 + k * 0.4, j + 0.22, V * 0.95); X.fillStyle = '#f2c14e'; X.strokeStyle = LINEA; X.beginPath(); X.moveTo(x - 5, y - 7); X.lineTo(x + 5, y - 7); X.lineTo(x + 3, y + 1); X.lineTo(x - 3, y + 1); X.closePath(); X.fill(); X.stroke(); X.fillRect(x - 1.5, y + 1, 3, 5); } } });
+const panel = (i, j) => ({ r:[i, j, 1.3, 0.9], d:i + j + 1.1, f:() => { const V = G.V; caja(i + 0.1, j + 0.6, 0, 0.1, 0.1, V * 0.6, '#999', '#777', '#888'); caja(i + 1.1, j + 0.6, 0, 0.1, 0.1, V * 0.6, '#999', '#777', '#888'); poli([P(i, j, V * 0.9), P(i + 1.3, j, V * 0.9), P(i + 1.3, j + 0.9, V * 0.35), P(i, j + 0.9, V * 0.35)], '#3b6fb6'); X.strokeStyle = '#a9c8f0'; X.lineWidth = 1; for (let k = 1; k < 4; k++){ const a = P(i + k * 0.325, j, V * 0.9), b = P(i + k * 0.325, j + 0.9, V * 0.35); X.beginPath(); X.moveTo(...a); X.lineTo(...b); X.stroke(); } const a = P(i, j + 0.45, V * 0.625), b = P(i + 1.3, j + 0.45, V * 0.625); X.beginPath(); X.moveTo(...a); X.lineTo(...b); X.stroke(); } });
+const recepcion = (i, j) => ({ r:[i, j, 1.2, 0.7], d:i + j + 0.95, f:() => { const V = G.V; caja(i, j, 0, 1.2, 0.7, V * 0.6, '#f7f2ea', '#ddd4c5', '#e9e2d6'); caja(i + 0.35, j + 0.2, V * 0.6, 0.35, 0.25, V * 0.12, '#e0566a', '#c03f52', '#d04a5e'); const [x, y] = P(i + 0.6, j + 0.35, V * 0.85); X.font = `${Math.round(G.tw * 0.35)}px sans-serif`; X.textAlign = 'center'; if (Math.floor(reloj * 2) % 6 === 0) X.fillText('☎️', x, y - 6); } });
+const tanque = (i, j) => ({ r:[i, j, 1.2, 1.2], d:i + j + 1.2, f:() => caja(i, j, 0, 1.2, 1.2, G.V * 1.5, '#d9d5cf', '#b9b4ad', '#c9c4bd') });
+const antena = (i, j) => ({ r:[i, j, 0.5, 0.5], d:i + j + 0.5, f:() => { const V = G.V; caja(i, j, 0, 0.5, 0.5, V * 0.2, '#999', '#777', '#888'); const [x, y] = P(i + 0.25, j + 0.25, V * 0.2), [x2, y2] = P(i + 0.25, j + 0.25, V * 2.4); X.strokeStyle = LINEA; X.lineWidth = 2.5; X.beginPath(); X.moveTo(x, y); X.lineTo(x2, y2); X.stroke(); X.fillStyle = '#eee'; X.beginPath(); X.ellipse(x2 - 6, y2 + 10, 10, 6, -0.5, 0, 7); X.fill(); X.stroke(); X.fillStyle = Math.floor(reloj * 2) % 2 ? '#ff4a4a' : '#7a2020'; X.beginPath(); X.arc(x2, y2, 3, 0, 7); X.fill(); } });
+const estufa = (i, j) => ({ r:[i, j, 1.0, 0.7], d:i + j + 0.85, f:() => { const V = G.V; caja(i, j, 0, 1.0, 0.7, V * 0.75, '#dfe3e8', '#b9c0c8', '#ccd2d9'); for (let k = 0; k < 2; k++){ const [x, y] = P(i + 0.3 + k * 0.45, j + 0.35, V * 0.75); X.fillStyle = '#333'; X.beginPath(); X.ellipse(x, y, G.tw * 0.1, G.tw * 0.05, 0, 0, 7); X.fill(); }
+  caja(i + 0.12, j + 0.15, V * 0.75, 0.35, 0.35, V * 0.28, '#8a8f96', '#6c7178', '#7b8087'); const [x, y] = P(i + 0.3, j + 0.3, V * 1.15); X.globalAlpha = 0.5; X.fillStyle = '#fff'; for (let k = 0; k < 3; k++){ const t = (reloj * 0.6 + k / 3) % 1; X.beginPath(); X.arc(x + Math.sin(t * 6 + k) * 3, y - t * G.tw * 0.6, 2 + t * 4, 0, 7); X.fill(); } X.globalAlpha = 1; } });
+const nevera = (i, j) => ({ r:[i, j, 0.7, 0.7], d:i + j + 0.7, f:() => { const V = G.V; caja(i, j, 0, 0.7, 0.7, V * 1.8, '#f6f8fa', '#d3d9df', '#e5e9ee'); poli([P(i + 0.7, j + 0.1, V * 1.1), P(i + 0.7, j + 0.6, V * 1.1)], null); const [x, y] = P(i + 0.7, j + 0.55, V * 1.4); X.fillStyle = '#9aa'; X.fillRect(x, y - 6, 2, 12); } });
+const encimera = (i, j, s = 1.4) => ({ r:[i, j, s, 0.7], d:i + j + 0.7 + s / 2, f:() => { const V = G.V; caja(i, j, 0, s, 0.7, V * 0.75, '#f3c98b', '#d9a86a', '#e6b97a'); caja(i + 0.15, j + 0.15, V * 0.75, 0.35, 0.35, V * 0.05, '#e9eef2', '#cdd4da', '#dce2e7'); caja(i + s - 0.5, j + 0.2, V * 0.75, 0.3, 0.25, V * 0.12, '#e0566a', '#c03f52', '#d04a5e'); } });
+// mesa del comedor con un gato a cada lado; si comen, hay platos
+function mesaCom(i, j, delante, detras){
+  const V = G.V, lista = []; lista.r = [i, j - 0.55, 1.5, 2.15];
+  const silla = (jj, g) => () => { caja(i + 0.5, jj, 0, 0.5, 0.45, V * 0.3, '#c99350', '#a6763d', '#b88446'); if (g) g(); };
+  lista.push({ d:i + j + 0.1, f:silla(j - 0.5, detras) });
+  lista.push({ d:i + j + 0.75, f:() => { caja(i, j, 0, 1.5, 0.9, V * 0.5, '#fbfbfb', '#dcdcdc', '#ebebeb'); if (almuerzo()) [[0.45, 0.2], [0.95, 0.65], [0.45, 0.65], [0.95, 0.2]].forEach(([a, b], k) => { if (k > 1 && !(delante && detras)) return; const [x, y] = P(i + a, j + b, V * 0.5); X.fillStyle = '#fff'; X.strokeStyle = LINEA; X.lineWidth = 1; X.beginPath(); X.ellipse(x, y, G.tw * 0.12, G.tw * 0.06, 0, 0, 7); X.fill(); X.stroke(); X.fillStyle = ['#f29b4c', '#6abf7a', '#e0566a', '#f2c14e'][k]; X.beginPath(); X.ellipse(x, y - 1, G.tw * 0.06, G.tw * 0.03, 0, 0, 7); X.fill(); }); } });
+  lista.push({ d:i + j + 1.6, f:silla(j + 1.05, delante) });
+  return lista;
+}
+// el principio: una caja de cartón con la laptop y un cojín
+function laptop(i, j, z){ const V = G.V; caja(i, j + 0.12, z, 0.5, 0.35, V * 0.03, '#c9ced6', '#a9aeb6', '#b9bec6'); poli([P(i, j + 0.12, z + V * 0.03), P(i + 0.5, j + 0.12, z + V * 0.03), P(i + 0.5, j + 0.12, z + V * 0.36), P(i, j + 0.12, z + V * 0.36)], '#3e4450');
+  poli([P(i + 0.04, j + 0.12, z + V * 0.07), P(i + 0.46, j + 0.12, z + V * 0.07), P(i + 0.46, j + 0.12, z + V * 0.32), P(i + 0.04, j + 0.12, z + V * 0.32)], '#7fc4e0', false);
+  X.strokeStyle = '#2f9a4d'; X.lineWidth = 1.2; X.beginPath(); for (let t = 0; t <= 5; t++){ const [x, y] = P(i + 0.07 + t * 0.07, j + 0.12, z + V * (0.13 + 0.12 * (0.5 + 0.5 * Math.sin(reloj * 1.4 + t * 1.6)))); t ? X.lineTo(x, y) : X.moveTo(x, y); } X.stroke(); }
+function mesaCaja(i, j, sentado){
+  const V = G.V, L = []; L.r = [i, j, 0.9, 0.7];
+  L.push({ d:i + j + 0.8, f:() => { caja(i, j, 0, 0.9, 0.7, V * 0.42, '#e2b77d', '#c99a5c', '#d6a86c'); poli([P(i + 0.4, j, V * 0.42), P(i + 0.5, j, V * 0.42), P(i + 0.5, j + 0.7, V * 0.42), P(i + 0.4, j + 0.7, V * 0.42)], '#c99a5c', false); laptop(i + 0.2, j + 0.1, V * 0.42); } });
+  L.push({ d:i + j + 1.5, f:() => { caja(i + 0.22, j + 0.82, 0, 0.45, 0.45, V * 0.07, '#e0566a', '#c03f52', '#d04a5e'); if (sentado) sentado(); } });
+  return L;
+}
+function cabezaEnCama(c, i, j, z){
+  if (!IMG.pj.naturalWidth) return; const [x, y] = P(i, j, z), s = G.tw * 1.1 / 112, bob = Math.sin(reloj * 2 + i) * 0.8;
+  X.save(); X.translate(Math.round(x), Math.round(y + bob)); X.drawImage(IMG.pj, (c % 2) * 384, Math.floor(c / 2) * 512, 96, 70, -48 * s, -66 * s, 96 * s, 70 * s); X.restore();
+}
+// cama de la enfermería; el gato enfermo se ve tapado con la manta
+function cama(i, j, g){
+  const V = G.V, z = V * 0.35;
+  return { r:[i, j, 1.0, 1.7], d:i + j + 1.35, f:() => { caja(i, j, 0, 1.0, 1.7, z, '#e9eef2', '#c8d0d7', '#d8dfe5'); caja(i, j, 0, 1.0, 0.15, V * 0.8, '#9fb8c8', '#7f98a8', '#8fa8b8'); caja(i + 0.15, j + 0.2, z, 0.7, 0.35, V * 0.12, '#ffffff', '#dddddd', '#eeeeee');
+    if (g){ g(); caja(i + 0.05, j + 0.55, z, 0.9, 1.1, V * 0.3, '#8fc7e8', '#6fa7c8', '#7fb7d8'); poli([P(i + 0.05, j + 0.55, z + V * 0.3), P(i + 0.95, j + 0.55, z + V * 0.3), P(i + 0.95, j + 0.75, z + V * 0.3), P(i + 0.05, j + 0.75, z + V * 0.3)], '#ffffff'); }
+    else caja(i + 0.05, j + 0.75, z, 0.9, 0.9, V * 0.08, '#8fc7e8', '#6fa7c8', '#7fb7d8'); } };
+}
+const botiquin = (i, j) => ({ r:[i, j, 0.6, 1.0], d:i + j + 0.8, f:() => { const V = G.V; caja(i, j, 0, 0.6, 1.0, V * 1.4, '#ffffff', '#d8dde2', '#e8ecf0'); const [x, y] = P(i + 0.6, j + 0.5, V * 0.95); X.fillStyle = '#e0566a'; X.fillRect(x - 2, y - 7, 4, 14); X.fillRect(x - 7, y - 2, 14, 4); } });
+function baranda(){
+  const V = G.V; X.strokeStyle = LINEA; X.lineWidth = 2;
+  [[[0, N], [N, N]], [[N, 0], [N, N]]].forEach(([a, b]) => { const p0 = P(a[0], a[1], V * 0.8), p1 = P(b[0], b[1], V * 0.8); X.beginPath(); X.moveTo(...p0); X.lineTo(...p1); X.stroke(); for (let k = 0; k <= 8; k++){ const t = k / 8, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, q0 = P(x, y), q1 = P(x, y, V * 0.8); X.beginPath(); X.moveTo(...q0); X.lineTo(...q1); X.stroke(); } });
+}
+
+// ---------- gatos ----------
+const gatos = [];
+function pintarGato(c, fila, f, i, j, flip, z = 0){
+  if (!IMG.pj.naturalWidth) return;
+  const [x, y] = P(i, j, z), alto = G.tw * 1.25, s = alto / 112;
+  X.fillStyle = '#00000026'; X.beginPath(); X.ellipse(x, y, G.tw * 0.28, G.tw * 0.1, 0, 0, 7); X.fill();
+  X.save(); X.translate(Math.round(x), Math.round(y)); if (flip) X.scale(-1, 1);
+  X.drawImage(IMG.pj, (c % 2) * 384 + f * 96, Math.floor(c / 2) * 512 + fila * 128, 96, 128, -48 * s, -126 * s, 96 * s, 128 * s); X.restore();
+}
+function bocadillo(i, j, t, z = 0){
+  const [x, y] = P(i, j, z), by = y - G.tw * 1.45; X.font = '700 13px Fredoka,sans-serif'; X.textAlign = 'center';
+  X.fillStyle = '#fff'; X.strokeStyle = LINEA; X.lineWidth = 1.5; X.beginPath(); X.roundRect(x - 11, by - 12, 22, 19, 9); X.fill(); X.stroke();
+  X.fillStyle = t === '$' ? '#2f9a4d' : t === '♥' ? '#e0566a' : t === '💢' ? '#e0566a' : '#3a8ac8'; X.fillText(t, x, by + 2.5);
+}
+// cuántos gatos hay y se sientan en cada piso (el resto camina)
+const presentes = id => { const n = nvEff(id); return almuerzo() && abierto(2) ? Math.ceil(n * 0.25) : n; };
+const SITIOS_OFI = [[[1.2, 1.1]], [[0.9, 1.3], [3.5, 1.3]], [[1.3, 1.7], [4.5, 1.7], [1.3, 4.1], [4.5, 4.1]], null];
+const sitiosOfi = () => SITIOS_OFI[Math.min(3, nv('amp'))] || SITIOS_ESCR;
+const capOfi = () => nv('amp') >= 3 ? 1e9 : sitiosOfi().length * 2 - 1;
+const mesasOfi = () => Math.min(sitiosOfi().length, Math.ceil((1 + nv('escr')) / 2));
+const asientosOfi = () => nv('mueble') ? mesasOfi() * 2 : 1;
+const mesasEje = () => Math.min(3, Math.ceil(nv('ejec') / 3));
+const mesasCom = () => Math.min(4, 1 + nv('mesa'));
+const sofasCafe = () => Math.min(2, nv('sofa'));
+const camasVis = () => Math.max(1, Math.min(6, nv('cama')));
+const comensales = () => almuerzo() ? Math.min(mesasCom() * 2, S.comidos || 0) : 0;
+const relajados = () => almuerzo() ? 0 : Math.min(sofasCafe() * 2, Math.floor(gatosTotal() / 4));
+const enCama = () => Math.min(camasVis(), totalEnf());
+function asientos(id){
+  if (id === 'oficina') return Math.min(asientosOfi(), 1 + presentes('escr'));
+  if (id === 'juntas') return Math.min(6, presentes('cafe'));
+  if (id === 'ejec') return Math.min(9, presentes('ejec'), mesasEje() + (nv('ejec') > 3 ? 1 : 0) + (nv('ejec') >= 6 ? 1 : 0));
+  if (id === 'cafe') return comensales() + relajados();
+  if (id === 'enfer') return enCama();
+  return 0;
+}
+function armarGatos(){
+  fijarN();
+  const viejos = armarGatos.piso === S.piso ? gatos.slice() : []; armarGatos.piso = S.piso;
+  gatos.length = 0; const id = PISOS[S.piso].id; let lista = [];
+  const vari = [6, 7, 0, 8, 1, 13, 15, 2, 17, 10, 12, 16];
+  if (id === 'sotano') lista = Array.from({ length:Math.min(8, presentes('limp')) }, (_, k) => ({ c:[8, 6, 7][k % 3] }));
+  if (id === 'oficina') lista = [{ c:17, jefe:true }].concat(Array.from({ length:Math.min(12, presentes('escr')) + (presentes('escr') > 12 ? 2 : 0) }, (_, k) => ({ c:[6, 7, 0, 8][k % 4] })));
+  if (id === 'cafe') lista = Array.from({ length:comensales() + relajados() }, (_, k) => ({ c:vari[k % vari.length] })).concat(Array.from({ length:Math.min(3, nvEff('coci')) }, () => ({ c:13, cocina:true })));
+  if (id === 'enfer') lista = Array.from({ length:enCama() }, (_, k) => ({ c:vari[(k * 5) % vari.length], cama:true })).concat(Array.from({ length:Math.min(3, nvEff('enfe')) }, () => ({ c:5 })));
+  if (id === 'juntas') lista = Array.from({ length:Math.min(6, presentes('cafe')) }, (_, k) => ({ c:[1, 2, 6, 7, 15, 13][k] }));
+  if (id === 'server') lista = Array.from({ length:Math.min(4, Math.ceil(nv('srv') / 5)) }, (_, k) => ({ c:[0, 7][k % 2] }));
+  if (id === 'ejec') lista = Array.from({ length:Math.min(9, presentes('ejec')) }, (_, k) => ({ c:[17, 15, 13][k % 3] }));
+  if (id === 'azotea') lista = Array.from({ length:Math.min(3, Math.ceil(nv('solar') / 4)) }, () => ({ c:8 }));
+  const sent = asientos(id);
+  lista.forEach((g, k) => { const n = Object.assign(g, { i:K * (1 + Math.random() * 6), j:K * (5.5 + Math.random() * 2), ti:0, tj:0, espera:Math.random() * 2, boc:null, bocT:0, k, sentado:k < sent, estado:k < sent ? 'silla' : 'libre', tDesc:6 + Math.random() * 20, ruta:null });
+    // el mismo gato sigue donde estaba (no se reinicia al contratar o comprar)
+    const o = viejos[k];
+    if (o && !!o.cama === !!n.cama && !!o.cocina === !!n.cocina){
+      Object.assign(n, { c:o.c, i:o.i, j:o.j, ti:o.ti, tj:o.tj, boc:o.boc, bocT:o.bocT });
+      if (n.sentado && o.sentado) Object.assign(n, { estado:o.estado, tDesc:o.tDesc, ruta:o.ruta, espera:o.espera, si:o.si, sj:o.sj, z:o.z });
+      else if (!n.sentado && !o.sentado) Object.assign(n, { ruta:o.ruta, espera:o.espera });
+      else if (n.sentado){ n.estado = 'ir'; n.espera = 0; }
+      else { n.estado = 'libre'; n.espera = 0.3; if (o.estado === 'silla' && o.si !== undefined){ n.i = o.si; n.j = o.sj; } }
+    }
+    gatos.push(n); });
+  armarGatos.k = claveGatos(); if (!viejos.length) rejK = '';
+}
+const claveGatos = () => [S.piso, almuerzo(), totalEnf(), S.comidos].join('|');
+const SITIOS_ESCR = [[1.3, 1.7], [4.5, 1.7], [1.3, 4.1], [4.5, 4.1], [1.3, 6.4], [4.5, 6.4]].map(([a, b]) => [a * KR, b * KR]);
+const SITIOS_EJEC = [[1.3, 1.5], [4.3, 2.9], [1.3, 5.0]].map(([a, b]) => [a * KR, b * KR]);
+const SOFAS_CAFE = [[6.8, 3.2], [6.8, 5.4]].map(([a, b]) => [a * KR, b * KR]);
+const MESAS_COM = [[0.9, 2.6], [3.6, 2.6], [0.9, 5.3], [3.6, 5.3]].map(([a, b]) => [a * KR, b * KR]);
+const CAMAS = [[0.4, 1.2], [1.8, 1.2], [3.2, 1.2], [0.4, 4.6], [1.8, 4.6], [3.2, 4.6]].map(([a, b]) => [a * KR, b * KR]);
+
+// ---------- lo que hay en cada piso ----------
+function cosasDelPiso(p){
+  const L = [], V = G.V, HU = [], id = PISOS[p].id, add = o => { if (o.r) HU.push(o.r); Array.isArray(o) ? L.push(...o) : L.push(o); };
+  const sienta = (g, i, j, fila, z) => { if (!g || !g.sentado) return null; g.si = i; g.sj = j; g.sz = z; if (g.estado !== 'silla') return null; g.i = i; g.j = j; g.z = z; return () => pintarGato(g.c, fila, Math.floor(reloj * 1.5 + g.k) % 8 === 0 ? 2 : 0, i, j, false, z + Math.abs(Math.sin(reloj * 3 + g.k)) * 1.2); };
+  if (id === 'sotano'){
+    const basura = Math.max(0, 12 - limpieza());
+    const TR = [() => caja2(5.2 * K, 0.4 * K, 0.9), () => papel(2.2 * K, 3.4 * K), () => archivador(0.3 * K, 0.6 * K), () => vaso(3.1 * K, 6.2 * K), () => caja2(0.5 * K, 2.2 * K, 0.7), () => papel(5.4 * K, 4.8 * K), () => palet(2.2 * K, 0.4 * K), () => vaso(6.6 * K, 2.6 * K), () => papel(1.2 * K, 5.4 * K), () => caja2(6.4 * K, 5.6 * K, 0.6), () => papel(4.2 * K, 6.8 * K), () => vaso(1.8 * K, 2.4 * K)];
+    TR.slice(0, basura).forEach(f => add(f()));
+    add(viejo(3.2 * K, 2.8 * K));
+    if (nv('trapo')) add(cubo(6.9 * K, 3.6 * K));
+    if (nv('limp') >= 10) add(planta(6.8 * K, 0.5 * K));
+    if (nv('escoba') >= 5) add(agua(0.5 * K, 6.8 * K));
+  }
+  if (id === 'oficina'){
+    const sit = sitiosOfi(), a = Math.min(3, nv('amp'));
+    for (let k = 0; k < mesasOfi(); k++){ const [i, j] = sit[k];
+      if (!nv('mueble')){ add(mesaCaja(i, j, sienta(gatos[0], i + 0.45, j + 1.05, 3, V * 0.06))); continue; }
+      add(escritorio(i, j, sienta(gatos[k * 2], i + 0.75, j + 1.2, 3, V * 0.1), false, sienta(gatos[k * 2 + 1], i + 0.75, j - 0.3, 0, V * 0.1))); }
+    if (a >= 1) add(planta(N - 0.8, N - 0.8));
+    if (a >= 2){ add(estante(0.05, N - 1.8)); add(agua(N - 0.8, 0.3)); }
+    if (a >= 3){ add(impresora(5.6 * K, 0.3)); if (nv('escr') >= 4) add(planta(0.3, 0.3)); }
+    if (nv('secre')) add(recepcion(N - 1.6, N * 0.45));
+    if (a === 0 && !nv('mueble')) add(caja2(N - 1.0, 0.3, 0.6));
+  }
+  if (id === 'cafe'){
+    let s = 0;
+    if (almuerzo()) for (let k = 0; k < mesasCom(); k++){ const [i, j] = MESAS_COM[k], a = gatos[s++], b = gatos[s++];
+      add(mesaCom(i, j, sienta(a, i + 0.75, j + 1.25, 3, V * 0.3), sienta(b, i + 0.75, j - 0.3, 0, V * 0.3))); }
+    else for (let k = 0; k < mesasCom(); k++){ const [i, j] = MESAS_COM[k]; add(mesaCom(i, j)); }
+    for (let k = 0; k < sofasCafe(); k++){ const [i, j] = SOFAS_CAFE[k], a = gatos[s++], b = gatos[s++], fa = sienta(a, i + 0.5, j + 0.4, 0, V * 0.22), fb = sienta(b, i + 0.5, j + 1.1, 0, V * 0.22);
+      add(sofa(i, j, () => { if (fa) fa(); if (fb) fb(); }, ['#8fcf9a', '#6fb07b', '#7fc08a'], 1.6)); }
+    add(estufa(1.0 * K, 0.3 * K)); add(nevera(0.25 * K, 0.3 * K)); add(encimera(2.2 * K, 0.3 * K)); add(cafetera(3.9 * K, 0.3 * K)); add(agua(6.9 * K, 1.6 * K)); add(planta(0.3 * K, 7.2 * K));
+  }
+  if (id === 'enfer'){
+    for (let k = 0; k < camasVis(); k++){ const [i, j] = CAMAS[k], g = gatos[k] && gatos[k].cama ? gatos[k] : null;
+      if (g){ g.si = i + 0.5; g.sj = j + 0.4; g.i = i + 0.5; g.j = j + 0.4; g.z = 0; } add(cama(i, j, g ? () => cabezaEnCama(g.c, i + 0.5, j + 0.42, V * 0.4) : null)); }
+    add(botiquin(6.9 * K, 0.4 * K)); add(agua(6.9 * K, 1.8 * K)); add(planta(7.1 * K, 7.1 * K)); add(mesita(5.2 * K, 0.3 * K));
+  }
+  if (id === 'juntas'){
+    add(mesaJuntas(2.2 * K, 3.2 * K)); const a0 = 2.2 * K, b0 = 3.2 * K, sillas = [0, 1, 2, 0, 1, 2].map((q, k) => [a0 + 0.2 + q, k < 3 ? b0 - 0.7 : b0 + 1.6]);
+    sillas.forEach(([i, j], k) => add(sillaJ(i, j, sienta(gatos[k], i + 0.25, j + 0.25, k < 3 ? 0 : 3, V * 0.25))));
+    add(cafetera(6.6 * K, 0.3 * K)); add(planta(0.3 * K, 7.1 * K)); if (nv('cafe') >= 3) add(agua(0.3 * K, 0.3 * K));
+  }
+  if (id === 'server'){
+    for (let k = 0; k < Math.min(12, nv('srv')); k++) add(rack(K * (0.6 + (k % 6) * 1.1), K * (1.0 + Math.floor(k / 6) * 2.4)));
+    add(planta(7.2 * K, 7.1 * K));
+  }
+  if (id === 'ejec'){
+    for (let k = 0; k < mesasEje(); k++){ const [i, j] = SITIOS_EJEC[k]; add(escritorio(i, j, sienta(gatos[k], i + 0.95, j + 1.2, 3, V * 0.1), true)); }
+    const m = mesasEje();
+    add(estante(0.05 * K, 3.6 * K)); add(trofeos(4.6 * K, 0.2 * K, Math.min(3, 1 + nv('trofeo'))));
+    if (nv('trofeo') >= 3) add(trofeos(6.1 * K, 0.2 * K, 3));
+    add(sofa(6.6 * K, 5.6 * K, sienta(gatos[m], 6.6 * K + 0.5, 5.6 * K + 0.45, 0, V * 0.22))); if (nv('ejec') >= 6) add(sofa(6.6 * K, 6.6 * K, sienta(gatos[m + 1], 6.6 * K + 0.5, 6.6 * K + 0.45, 0, V * 0.22))); add(planta(7.2 * K, 0.3 * K));
+  }
+  if (id === 'azotea'){
+    for (let k = 0; k < Math.min(12, nv('solar')); k++) add(panel(K * (0.5 + (k % 4) * 1.8), K * (0.5 + Math.floor(k / 4) * 1.6)));
+    add(tanque(6.3 * K, 6.2 * K)); if (nv('antena')) add(antena(5.4 * K, 6.6 * K));
+  }
+  if (S.rem[id] >= 2 && id !== 'azotea' && id !== 'server') { add(planta(0.25 * K, 4.6 * K)); }
+  revisarRejilla(p, HU);
+  for (const g of gatos) if (!g.sentado || g.estado !== 'silla') L.push({ d:g.i + g.j, f:() => {
+    const mov = !!(g.ruta && g.ruta.length) && !(g.espera > 0), dx = g.ti - g.tj, dy = g.ti + g.tj;
+    let fila = 0, flip = false;
+    if (mov){ if (Math.abs(dx) > Math.abs(dy) * 0.6){ fila = 1; flip = dx > 0; } else fila = dy > 0 ? 0 : 3; }
+    pintarGato(g.c, fila, mov ? Math.floor(reloj * 8 + g.k) % 4 : 0, g.i, g.j, flip);
+  } });
+  return L;
+}
+
+// ---------- rejilla: los gatos caminan rodeando los muebles ----------
+const RES = 4; let NC = N * RES;
+let rejilla = new Uint8Array(NC * NC), rejK = '';
+function revisarRejilla(p, HU){
+  const k = p + '|' + HU.map(r => r.map(v => v.toFixed(2)).join(',')).join(';'); if (k === rejK) return; rejK = k;
+  rejilla = new Uint8Array(NC * NC); const m = 0.3;
+  for (let a = 0; a < NC; a++) for (let b = 0; b < NC; b++){ const ci = (a + 0.5) / RES, cj = (b + 0.5) / RES;
+    if (ci < 0.45 || cj < 0.6 || ci > N - 0.35 || cj > N - 0.35) rejilla[a * NC + b] = 1;
+    for (const [i, j, si, sj] of HU) if (ci > i - m && ci < i + si + m && cj > j - m && cj < j + sj + m){ rejilla[a * NC + b] = 1; break; } }
+  for (const g of gatos) if (!g.sentado) g.ruta = null;
+}
+const libre = (a, b) => a >= 0 && b >= 0 && a < NC && b < NC && !rejilla[a * NC + b];
+const celda = v => Math.max(0, Math.min(NC - 1, Math.floor(v * RES)));
+function celdaLibreCerca(a, b){ if (libre(a, b)) return [a, b]; for (let r = 1; r < NC; r++) for (let da = -r; da <= r; da++) for (let db = -r; db <= r; db++){ if (Math.max(Math.abs(da), Math.abs(db)) !== r) continue; if (libre(a + da, b + db)) return [a + da, b + db]; } return [a, b]; }
+function buscarRuta(a0, b0, a1, b1){
+  const prev = new Int32Array(NC * NC).fill(-1), cola = [a0 * NC + b0]; prev[a0 * NC + b0] = a0 * NC + b0; const fin = a1 * NC + b1;
+  for (let q = 0; q < cola.length; q++){ const c = cola[q]; if (c === fin) break; const a = Math.floor(c / NC), b = c % NC;
+    for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]){ const na = a + da, nb = b + db; if (!libre(na, nb)) continue; if (da && db && (!libre(a + da, b) || !libre(a, b + db))) continue; const n = na * NC + nb; if (prev[n] < 0){ prev[n] = c; cola.push(n); } } }
+  if (prev[fin] < 0) return null;
+  const ruta = []; for (let c = fin; c !== a0 * NC + b0; c = prev[c]) ruta.push([(Math.floor(c / NC) + 0.5) / RES, (c % NC + 0.5) / RES]);
+  ruta.reverse();
+  const lim = []; for (let k = 0; k < ruta.length; k++){ if (k > 0 && k < ruta.length - 1){ const [a, b] = ruta[k - 1], [c, d] = ruta[k], [e, f] = ruta[k + 1]; if (Math.abs((c - a) * (f - d) - (d - b) * (e - c)) < 1e-6) continue; } lim.push(ruta[k]); }
+  return lim;
+}
+function rutaA(g, a, b){ const r = buscarRuta(celda(g.i), celda(g.j), a, b); g.ruta = r && r.length ? r : null; return !!g.ruta; }
+// camina por su ruta; devuelve true cuando llegó
+function andar(g, dt){
+  if (!g.ruta || !g.ruta.length){ g.ruta = null; return true; }
+  const [ti, tj] = g.ruta[0], di = ti - g.i, dj = tj - g.j, l = Math.hypot(di, dj), v = 1.3 * dt * Math.max(0.6, Math.min(1.2, g.hm || 1));
+  g.ti = di / (l || 1); g.tj = dj / (l || 1);
+  if (l <= v){ g.i = ti; g.j = tj; g.ruta.shift(); } else { g.i += g.ti * v; g.j += g.tj * v; }
+  return false;
+}
+function moverGatos(dt){
+  const fel = felicidad(); let fuera = gatos.filter(g => g.sentado && g.estado !== 'silla').length;
+  gatos.forEach(g => {
+    g.hm = humorGato(g);
+    g.bocT -= dt; if (g.bocT <= 0){ g.boc = null; if (Math.random() < dt * 0.22){ const h = humorGato(g); g.boc = Math.random() < 0.4 && !g.cama ? caraHumor(h) : burbuja(h); g.bocT = 1.6; } }
+    if (g.sentado){
+      if (g.estado === 'silla'){ if (g.cama){ if (!g.boc && Math.random() < dt * 0.3){ g.boc = ['🤒', '🤧', '💤'][Math.floor(Math.random() * 3)]; g.bocT = 2; } return; } g.tDesc -= dt; if (g.tDesc <= 0 && fuera < 2 && g.si !== undefined){
+          // se levanta: sale al hueco libre junto a su silla y va a dar una vuelta
+          const [a, b] = celdaLibreCerca(celda(g.si), celda(g.sj)); g.i = (a + 0.5) / RES; g.j = (b + 0.5) / RES; g.z = 0;
+          for (let t = 0; t < 10 && !g.ruta; t++){ const [c, d] = celdaLibreCerca(Math.floor(Math.random() * NC), Math.floor(Math.random() * NC)); rutaA(g, c, d); }
+          if (g.ruta){ g.estado = 'paseo'; g.espera = 0; fuera++; } else g.tDesc = 5;
+        } return; }
+      if (g.estado === 'ir'){ if (g.si === undefined) return; const [a, b] = celdaLibreCerca(celda(g.si), celda(g.sj)); rutaA(g, a, b); g.estado = 'vuelve'; return; }
+      if (g.estado === 'paseo'){ if (g.espera > 0){ g.espera -= dt; if (g.espera <= 0){ const [a, b] = celdaLibreCerca(celda(g.si), celda(g.sj)); rutaA(g, a, b); g.estado = 'vuelve'; } return; } if (andar(g, dt)){ g.espera = 2 + Math.random() * 3; g.boc = ['☕', '♪', '💧'][Math.floor(Math.random() * 3)]; g.bocT = 1.5; } return; }
+      if (g.estado === 'vuelve'){ if (andar(g, dt)){ g.estado = 'silla'; g.tDesc = 12 + Math.random() * 25; } return; }
+    }
+    const ca = celda(g.i), cb = celda(g.j);
+    if (!libre(ca, cb)){ const [a, b] = celdaLibreCerca(ca, cb); g.i = (a + 0.5) / RES; g.j = (b + 0.5) / RES; g.ruta = null; }
+    if (g.espera > 0){ g.espera -= dt; if (g.espera <= 0){
+      for (let t = 0; t < 12 && !g.ruta; t++){ const [a, b] = g.cocina ? celdaLibreCerca(Math.floor((0.5 + Math.random() * 4.5) * K * RES), Math.floor((1.3 + Math.random() * 1.0) * RES)) : celdaLibreCerca(Math.floor(Math.random() * NC), Math.floor(Math.random() * NC)); rutaA(g, a, b); }
+      if (!g.ruta) g.espera = 1;
+    } return; }
+    if (andar(g, dt)){ g.espera = 1 + Math.random() * 2.5; if (g.cocina && Math.random() < 0.5){ g.boc = ['🍳', '🥘', '🐟'][Math.floor(Math.random() * 3)]; g.bocT = 1.5; } else if (g.c === 5 && PISOS[S.piso].id === 'enfer' && Math.random() < 0.5){ g.boc = '💊'; g.bocT = 1.5; } }
+  });
+}
+
+
+// ---------- mercado: el jefe opera con el dinero de la empresa ----------
+const ACTIVOS = { ATUN:{ n:'Atún Global', ico:'🐟', vol:0.012, p0:100 }, OVI:{ n:'Ovillo Corp', ico:'🧶', vol:0.02, p0:50 }, MIAU:{ n:'Miau Coin', ico:'🪙', vol:0.035, p0:10 } };
+const acierto = () => nvEff('cafe') ? Math.min(0.9, 0.55 + 0.05 * nvEff('cafe')) : 0;
+function iniciarMercado(){
+  if (!S.mk) S.mk = {};
+  Object.keys(ACTIVOS).forEach(a => { if (!S.mk[a]){ const A = ACTIVOS[a]; S.mk[a] = { p:A.p0, h:[], tend:0, tt:5 }; for (let k = 0; k < 80; k++) pasoMercado(a, 1); } });
+  if (!S.mkSel) S.mkSel = 'ATUN'; if (!S.mkPct) S.mkPct = 0.25;
+}
+function pasoMercado(a, dt){
+  const m = S.mk[a], A = ACTIVOS[a];
+  m.tt -= dt; if (m.tt <= 0){ m.tend = [-1, 0, 1][Math.floor(Math.random() * 3)]; m.tt = 15 + Math.random() * 25; const ac = acierto(); m.pron = ac ? (Math.random() < ac ? m.tend : [-1, 0, 1].filter(t => t !== m.tend)[Math.floor(Math.random() * 2)]) : null; }
+  const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+  m.p = Math.max(A.p0 * 0.2, Math.min(A.p0 * 5, m.p * Math.exp(A.vol * (m.tend * 0.35 + g) * Math.sqrt(dt) * (dt >= 1 ? 1 : 1))));
+  m.h.push(m.p); if (m.h.length > 80) m.h.shift();
+}
+const limiteOp = () => Math.round((120 + 100 * nvEff('escr')) * (1 + 0.25 * nv('compu')) * 2 ** S.rem.oficina * (1 + 0.5 * nvEff('cafe')) * (1 + 0.1 * S.acc));
+const enJuego = () => Object.values(S.pos).reduce((a, x) => a + x.cost, 0);
+const gananciaPos = (a, x) => x.lado * (S.mk[a].p - x.p0) / x.p0 * x.cost * x.apal;
+function abrirPos(a, lado){
+  if (S.pos[a]) return avisar('Ya tienes una operación abierta con ' + ACTIVOS[a].n);
+  const lib = limiteOp() - enJuego(), c = Math.floor(Math.min(S.bct * S.mkPct, lib));
+  if (c < 5) return avisar(lib < 5 ? `📊 Llegaste al límite de ${fmt(limiteOp())}. Contrata traders o compra pantallas` : 'No tienes saldo suficiente');
+  S.bct -= c; S.pos[a] = { lado, cost:c, p0:S.mk[a].p, apal:2 };
+  S.st.ops++; avisar(`${lado > 0 ? '🟢 Compraste' : '🔴 Vendiste'} ${ACTIVOS[a].n} con ${fmt(c)} $BCT`); pintarVista();
+}
+function cerrarPos(a, solo){
+  const x = S.pos[a]; if (!x) return; const g = gananciaPos(a, x), vuelve = Math.max(0, x.cost + g); delete S.pos[a];
+  S.bct += vuelve; if (g > 0){ S.total += g; S.hoy.in += g; S.ganImp += g; } else S.hoy.out += -g; S.st.mejorOp = Math.max(S.st.mejorOp, g);
+  avisar(`${solo ? '⛔ Cierre automático: ' : ''}${g >= 0 ? '📈 Ganaste' : '📉 Perdiste'} ${fmt(Math.abs(g))} $BCT con ${ACTIVOS[a].n}`); if (g > 0) fiesta(20); pintarVista();
+}
+function mercado(dt){
+  mercado.t = (mercado.t || 0) + dt; if (mercado.t < 1) return; mercado.t -= 1;
+  Object.keys(ACTIVOS).forEach(a => { pasoMercado(a, 1); const m = S.mk[a], ac = acierto(); if (ac && (m.pron === undefined || m.pron === null)) m.pron = Math.random() < ac ? m.tend : [-1, 0, 1].filter(t => t !== m.tend)[Math.floor(Math.random() * 2)]; if (!ac) m.pron = null; });
+  Object.keys(S.pos).forEach(a => { if (gananciaPos(a, S.pos[a]) <= -0.9 * S.pos[a].cost) cerrarPos(a, true); });
+}
+function lineaSvg(h, w, alto, col){ const mn = Math.min(...h), mx = Math.max(...h), r = mx - mn || 1; return `<svg width="${w}" height="${alto}" viewBox="0 0 ${w} ${alto}" style="display:block"><polyline fill="none" stroke="${col}" stroke-width="1.8" points="${h.map((v, k) => `${(k / (h.length - 1) * w).toFixed(1)},${(alto - 2 - (v - mn) / r * (alto - 4)).toFixed(1)}`).join(' ')}"/></svg>`; }
+const cambio = a => { const h = S.mk[a].h; return (h[h.length - 1] / h[Math.max(0, h.length - 31)] - 1) * 100; };
+const flecha = t => t > 0 ? '📈 Sube' : t < 0 ? '📉 Baja' : '➡️ Quieto';
+// la tele de la sala de trading
+function teleBolsa(){
+  const h = S.mk.ATUN.h, V = G.V, mn = Math.min(...h), mx = Math.max(...h), r = mx - mn || 1, sube = h[h.length - 1] >= h[0];
+  X.strokeStyle = sube ? '#2fd36a' : '#ff6b6b'; X.lineWidth = 1.6; X.beginPath();
+  h.forEach((v, k) => { const [x, y] = Q(0, 1.1 + k / (h.length - 1) * 2.2, V * (1.05 + (v - mn) / r * 0.8)); k ? X.lineTo(x, y) : X.moveTo(x, y); }); X.stroke();
+  const [x, y] = Q(0, 1.25, V * 1.95); X.save(); X.translate(x, y); X.transform(1, 0.5, 0, 1, 0, 0); X.font = `700 ${Math.round(G.tw * 0.16)}px Fredoka,sans-serif`; X.fillStyle = '#fff'; X.textAlign = 'left'; X.fillText(`🐟 ATUN ${S.mk.ATUN.p.toFixed(1)}`, 0, 0); X.restore();
+}
+
+// ---------- contratos ----------
+let tOferta = 3;
+function nuevaOferta(vip){
+  const deps = Object.keys(DEP).filter(depAbierto); if (!deps.length) return null;
+  const d = vip ? vip : azar(deps), D = DEP[d], r = ritmo(d); if (r <= 0) return null;
+  const dur = vip ? 30 + Math.random() * 30 : (S.st.hechos < 10 ? 18 + Math.random() * 30 : 30 + Math.random() * 90);
+  const w = r * dur, pago = w * D.precio * (1 + 0.1 * nv('proy')) * (1.1 + Math.random() * 0.5) * (vip ? 2.2 : 1) * pagoRep();
+  S.sig = (S.sig || 0) + 1;
+  const o = { id:S.sig, dep:d, n:azar(D.trabajos), cli:vip ? '⭐ ' + azar(CLIENTES) : azar(CLIENTES), w, pago, plazo:Math.round(dur * 2.2 + 30), exp:vip ? 60 : 90, vip:!!vip };
+  S.ofertas.push(o); return o;
+}
+const activosDe = d => S.activos.filter(c => c.dep === d);
+function cambiarRep(v){ S.rep = Math.max(0, Math.min(100, S.rep + v)); }
+function aceptar(id, solo){
+  const k = S.ofertas.findIndex(o => o.id === id); if (k < 0) return false; const o = S.ofertas[k];
+  if (activosDe(o.dep).length >= capacidad(o.dep)){ if (!solo) avisar(`${DEP[o.dep].ico} ${DEP[o.dep].n} ya tiene ${capacidad(o.dep)} contratos. Espera a que terminen.`); return false; }
+  S.ofertas.splice(k, 1); S.activos.push(Object.assign(o, { hecho:0, t:o.plazo })); S.st.aceptados++;
+  if (!solo) avisar(`✍️ Firmaste: ${o.n} para ${o.cli}`); return true;
+}
+function trabajarContratos(dt){
+  for (const d of Object.keys(DEP)){ const c = activosDe(d)[0]; if (c) c.hecho += ritmo(d) * dt; }
+  for (const c of S.activos) c.t -= dt;
+  S.activos = S.activos.filter(c => {
+    if (c.hecho < c.w) return true;
+    const tarde = c.t < 0, pago = c.pago * (tarde ? 0.5 : 1); ganar(pago); S.st.hechos++; cambiarRep(tarde ? -6 : 2);
+    avisar(`${tarde ? '⏰' : '✅'} ${c.cli} pagó ${fmt(pago)} $BCT por «${c.n}»${tarde ? ' (tarde: la mitad)' : ''}`);
+    if (DEP[c.dep].p === S.piso && G){ const rc = $('escena').getBoundingClientRect(); for (let k = 0; k < 8; k++) moneda(rc.left + G.cx + (Math.random() - 0.5) * 80, rc.top + G.oy + G.tw * 2); flotan.push({ x:G.cx, y:G.oy + G.tw * 1.5, t:'+' + fmt(pago), v:1.3 }); }
+    return false;
+  });
+  S.ofertas.forEach(o => o.exp -= dt); S.ofertas = S.ofertas.filter(o => o.exp > 0);
+  tOferta -= dt;
+  if (tOferta <= 0){ tOferta = (S.st.hechos < 10 ? 6 + Math.random() * 6 : 12 + Math.random() * 16) * MARKETING[S.marketing].ofertas * (1.4 - S.rep / 125); if (S.ofertas.length < 4){ const o = nuevaOferta(); if (o && !(nv('secre') && S.autoAcepta)) avisar(`📩 Nueva orden: ${o.n} (${fmt(o.pago)} $BCT)`); } }
+  if (nv('secre') && S.autoAcepta) [...S.ofertas].forEach(o => aceptar(o.id, true));
+}
+
+// ---------- nómina: el jefe paga los salarios cada día ----------
+function finDelDia(){
+  const neto = S.hoy.in - S.hoy.out;
+  S.st.mejorDia = Math.max(S.st.mejorDia, S.hoy.in); S.ganImp += Math.max(0, neto);
+  const socio = S.socio ? Math.round(S.hoy.in * 0.15) : 0;
+  S.ayer = { in:S.hoy.in, out:S.hoy.out, neto }; S.hoy = { in:0, out:0 }; S.dia++; S.diaT = 0; S.animo = 0;
+  if (S.premio > 0) S.premio--;
+  if (S.dobleDias > 0) S.dobleDias--;
+  if (S.humor) Object.keys(S.humor).forEach(k => { S.humor[k] *= 0.5; if (Math.abs(S.humor[k]) < 0.02) delete S.humor[k]; }); S.felicitados = {};
+  cambiarRep(MARKETING[S.marketing].rep);
+  S.pend = Object.assign(cuentas(), { soc:socio, t:30 }); S.comidaHoy = 0;
+  if (S.socio){ S.socio.dias--; if (S.socio.dias <= 0){ S.socio = null; setTimeout(() => avisar('🤝 Terminó el trato con el inversor'), 6000); } }
+  revisarMeta();
+  if ((S.dia - 1) % DIAS_ANIO === 0) setTimeout(() => { const a = anio() - 1; S.st.mejorAnio = Math.max(S.st.mejorAnio || 0, (S.st.ganado || 0) - (S.st.ganadoAnio || 0)); const g = (S.st.ganado || 0) - (S.st.ganadoAnio || 0); S.st.ganadoAnio = S.st.ganado || 0; cambiarRep(5); fiesta(120); capa(`<div style="font-size:54px">🎆</div><h2>¡Gatos Corp cumple ${a} ${a > 1 ? 'años' : 'año'}!</h2><p>Este año la empresa ganó <b>${fmt(g)} $BCT</b>.</p><div class="filas" style="text-align:left"><div class="linea"><span class="e">👥</span><div class="t"><b>${gatosTotal()} empleados</b><small>${S.st.hechos} órdenes terminadas en total</small></div></div><div class="linea"><span class="e">⭐</span><div class="t"><b>Reputación ${Math.round(S.rep)}</b><small>Fiesta de aniversario: +5 ⭐</small></div></div></div><button class="ok" data-cerrar>¡A por otro año!</button>`); }, 7000);
+  if (S.hambre < 0.05 && gatosTotal() >= 4) S.st.sinHambre = 1;
+  // se curan
+  let cura = (abierto(3) ? nv('cama') + nvEff('enfe') : 0) * (1 + S.rem.enfer), curados = 0;
+  Object.keys(S.enf).forEach(id => { let n = enfDe(id); while (n > 0 && (cura > 0 || Math.random() < 0.35)){ if (cura > 0) cura--; n--; curados++; } S.enf[id] = n; });
+  // se enferman
+  const p0 = 0.012 + (S.comBarata ? 0.012 : 0) + S.hambre * 0.05 + (S.horario === 'extra' ? 0.02 : 0) + (higiene() < 0.6 ? 0.03 : 0) + PAUSAS[S.pausas].enf - 0.006 * Math.min(4, nvEff('enfe'));
+  let nuevos = 0;
+  ['limp', 'escr', 'coci', 'cafe', 'ejec'].forEach(id => { const n = nvEff(id), m = Math.floor(n * Math.max(0, p0) + Math.random()) ; const k = Math.min(n - (n > 1 ? 1 : n), m); if (k > 0){ S.enf[id] = enfDe(id) + k; nuevos += k; } });
+  S.hambre = 0;
+  if (nuevos || curados) setTimeout(() => avisar(`🤒 ${nuevos ? nuevos + ' gatos se enfermaron' : ''}${nuevos && curados ? ' · ' : ''}${curados ? curados + ' se curaron' : ''}${nuevos && !abierto(3) ? ' · siguen cobrando sin trabajar' : ''}`), 3200);
+  if (S.prestamo){ S.prestamo.dias--; if (S.prestamo.dias <= 0){ S.prestamo = null; avisar('🏦 Terminaste de pagar el préstamo'); } }
+  if ((S.dia - 1) % 5 === 0 && S.ganImp > 0){ S.imp = { c:Math.round(S.ganImp * 0.1), t:90 }; S.ganImp = 0; }
+  if ((S.dia - 1) % 5 === 0 && gatosTotal() >= 3 && !S.evento) S.evento = { tipo:'mes', dep:Object.keys(DEP).filter(depAbierto)[0] || 'ofi', t:60, nombres:[...NOMBRES].sort(() => Math.random() - 0.5).slice(0, 3) };
+  avisar(`💰 Terminó el día ${S.dia - 1}: toca para pagar las cuentas`);
+}
+function pagarNomina(aMano){
+  const P0 = S.pend; if (!P0) return; S.pend = null;
+  const c = totalCuentas(P0), total = c + S.deuda;
+  if (S.bct >= total){ S.bct -= total; S.hoy.out += total; S.deuda = 0; S.impagos = 0; S.st.nominas++; if (aMano){ S.animo += 0.05; fiesta(30); } avisar(`💰 Cuentas pagadas: ${fmt(c)} $BCT${aMano ? ' · los gatos están contentos (+5%)' : ''}`); }
+  else { S.hoy.out += S.bct; S.deuda = total - S.bct; S.bct = 0; S.impagos++; cambiarRep(-5); avisar(`⚠️ No alcanzó para pagar. Debes ${fmt(S.deuda)} $BCT y los gatos están molestos`);
+    if (S.impagos >= 2){ const se = []; Object.keys(SAL).filter(id => id !== 'srv').forEach(id => { const n = Math.ceil(nv(id) * 0.1); if (nv(id) > 1 && n){ S.nv[id] -= n; se.push(`${n} ${NOM_EMP[id].toLowerCase()}`); } }); if (se.length){ avisar(`😾 Renunciaron ${se.join(', ')} por no cobrar`); armarGatos(); } } }
+  S.media = S.ayer ? (S.media ? S.media * 0.6 + ((S.ayer.in - S.ayer.out - c) / DIA) * 0.4 : (S.ayer.in - S.ayer.out - c) / DIA) : S.media;
+}
+function pagarImpuestos(tarde){
+  const I = S.imp; if (!I) return; S.imp = null;
+  const c = tarde ? I.c * 1.5 : I.c;
+  if (!tarde && S.bct >= c){ S.bct -= c; S.hoy.out += c; cambiarRep(3); avisar(`🏛️ Impuestos pagados a tiempo: ${fmt(c)} $BCT (+3 ⭐)`); }
+  else { S.deuda += c; cambiarRep(-10); avisar(`🏛️ Multa de Hacienda: ahora debes ${fmt(c)} $BCT más (−10 ⭐)`); }
+}
+function pedirPrestamo(){ if (S.prestamo) return; const m = Math.round(totalCuentas(cuentas()) * 5 + 200); ganar(m); S.st.ganado -= m; S.total -= m; S.prestamo = { cuota:Math.round(m * 1.15 / 5), dias:5 }; avisar(`🏦 El banco te prestó ${fmt(m)} $BCT. Pagarás ${fmt(S.prestamo.cuota)} por día durante 5 días`); }
+function pagarDeuda(){ const p = Math.min(S.bct, S.deuda); if (p <= 0) return; S.bct -= p; S.deuda -= p; S.hoy.out += p; if (S.deuda <= 0.5){ S.deuda = 0; S.impagos = 0; avisar('😺 Deuda pagada. Los gatos vuelven a estar tranquilos'); } }
+
+// ---------- la junta de accionistas pone una meta cada 5 días ----------
+function nuevaMeta(){ const base = Math.max(400, (S.ayer ? Math.max(0, S.ayer.in) : 0) * 5 * 1.15, (S.meta ? S.meta.obj * 1.1 : 0)); S.meta = { obj:Math.round(base), ini:S.total, dia0:S.dia, fin:S.dia + 5 }; }
+const DIAS_ANIO = 30;
+const anio = () => Math.floor((S.dia - 1) / DIAS_ANIO) + 1;
+const avanceMeta = () => S.meta ? Math.max(0, S.total - S.meta.ini) : 0;
+function revisarMeta(){
+  if (!S.meta){ nuevaMeta(); return; }
+  if (S.dia < S.meta.fin) return;
+  const ok = avanceMeta() >= S.meta.obj;
+  if (ok){ const b = Math.round(S.meta.obj * 0.1); S.bct += b; cambiarRep(6); S.animo += 0.05; S.st.metas = (S.st.metas || 0) + 1; setTimeout(() => { avisar(`🏆 ¡Cumpliste la meta de la junta! Bono de ${fmt(b)} $BCT y +6 ⭐`); fiesta(80); }, 4500); }
+  else { cambiarRep(-6); setTimeout(() => avisar(`📉 No cumpliste la meta de la junta (${fmt(avanceMeta())} de ${fmt(S.meta.obj)}). −6 ⭐`), 4500); }
+  S.meta = null; nuevaMeta(); if (!ok) S.meta.obj = Math.round(S.meta.obj * 0.85);
+}
+// cursos para cada departamento
+const nivelCurso = d => (S.form || {})[d] || 0;
+const costeCurso = d => Math.round((nv(DEP[d].emp) * salarioDe(d) * 1.5 + 100) * (1 + nivelCurso(d)) ** 1.6);
+function darCurso(d){ const c = costeCurso(d); if (S.bct < c) return; S.bct -= c; S.hoy.out += c; S.form = S.form || {}; S.form[d] = nivelCurso(d) + 1; efecto(d, 0.5, 30); avisar(`🎓 Los ${DEP[d].quien} están en un curso: 30 s más lentos y luego +10% para siempre`); pintarVista(); }
+// noticias que mueven el mercado
+const NOTICIAS = {
+  ATUN:[['Récord de pesca: hay atún para todos', -1], ['Los gatos de Japón compran más atún', 1], ['Tormenta en el mar: llegan menos barcos', 1], ['Nueva ley limita la pesca de atún', 1], ['Baja el precio del combustible de los barcos', -1]],
+  OVI:[['Ovillo Corp lanza un ovillo que no se enreda', 1], ['Falta lana en las granjas', 1], ['Encuentran ovillos defectuosos', -1], ['Los gatos prefieren láseres este año', -1]],
+  MIAU:[['Un famoso gato dice que comprará Miau Coin', 1], ['Hackean un banco de Miau Coin', -1], ['Las tiendas empiezan a aceptar Miau Coin', 1], ['El gobierno estudia prohibir Miau Coin', -1]],
+};
+function noticia(){
+  if (!S.mk) return; const a = azar(Object.keys(NOTICIAS)), [t, dir] = azar(NOTICIAS[a]), m = S.mk[a];
+  m.tend = dir; m.tt = 20 + Math.random() * 15; m.pron = dir;
+  S.noticias = [{ t, a, dir, dia:S.dia }].concat(S.noticias || []).slice(0, 3);
+  avisar(`📰 ${t} (${a} ${dir > 0 ? '📈' : '📉'})`); if (tab === 'mer') pintarVista();
+}
+
+// ---------- supervisión: cosas que decide el jefe ----------
+let tEvento = 35, tNoticia = 30;
+function efecto(dep, f, s){ S.efectos.push({ dep, f, fin:Date.now() + s * 1000 }); }
+function nuevoEvento(){
+  const deps = Object.keys(DEP).filter(depAbierto); if (!deps.length) return;
+  const d = azar(deps), D = DEP[d];
+  const tipos = ['aumento', 'dormido', 'idea', 'vip', 'queja', 'rival', 'cumple', 'candidato', 'enfermo', 'inspector']; if (d === 'ofi' || d === 'srv') tipos.push('averia', 'averia'); if (higiene() < 0.6) tipos.push('enfermo', 'inspector');
+  if (S.marketing === 'tele') tipos.push('vip', 'vip');
+  tipos.push('vacaciones', 'auditoria', 'aire', 'inversor'); if (felicidad() < 0.75) tipos.push('huelga', 'huelga'); if (felicidad() >= 1.1) tipos.push('pizza'); if (d === 'srv' || d === 'ofi') tipos.push('hackeo'); if (abierto(2) && nv('coci')) tipos.push('proveedor');
+  if (S.socio) tipos.splice(tipos.indexOf('inversor'), 1);
+  S.evento = { tipo:azar(tipos), dep:d, t:60, nombre:azar(NOMBRES) };
+  avisar(`🔔 Algo pasa en ${PISOS[D.p].n}: toca Supervisar`);
+}
+function textoEvento(e){
+  const D = DEP[e.dep], ing = Math.max(20, ritmo(e.dep) * D.precio * 40);
+  if (e.tipo === 'aumento') return { ico:'💸', t:`Los ${D.quien} piden un aumento del 10%.`, s:`Salario actual: ${fmt(salarioDe(e.dep))} $BCT por día cada uno.`, op:[['Aceptar', 'Más felices hoy (+10%) y cobran más'], ['Rechazar', 'Se ponen tristes hoy (−10%)']] };
+  if (e.tipo === 'dormido') return { ico:'😴', t:`Un gato de ${D.n} se quedó dormido en el trabajo.`, s:'Si no haces nada, el piso trabaja más lento un rato.', op:[['Despertarlo', 'Todo sigue normal'], ['Dejarlo dormir', 'Más felices (+5%), pero trabajan más lento 1 min']] };
+  if (e.tipo === 'averia') return { ico:'🔧', t:`Se rompió ${e.dep === 'ofi' ? 'una computadora' : 'un servidor'} en ${PISOS[D.p].n}.`, s:'Sin reparar, el departamento trabaja al 60% durante 2 min.', op:[[`Reparar · ${fmt(ing)}`, 'Pagas y sigue normal', ing], ['Esperar', 'Más lento 2 minutos']] };
+  if (e.tipo === 'vip') return { ico:'⭐', t:`Un cliente VIP quiere un trabajo urgente de ${D.n}.`, s:'Paga el doble, pero hay poco tiempo.', op:[['Ver la oferta', 'Llega a tus contratos'], ['No, gracias', 'No pasa nada']] };
+  if (e.tipo === 'enfermo') return { ico:'🤒', t:`${e.nombre}, de ${D.n}, se siente mal.`, s:'Si sigue trabajando puede contagiar a otros.', op:[['Mandarlo a descansar', abierto(3) ? 'Va a la enfermería' : 'Se va a casa (sigue cobrando)'], ['Que siga trabajando', 'Puede contagiar a 2 compañeros']] };
+  if (e.tipo === 'huelga') return { ico:'🪧', t:'¡Los gatos amenazan con hacer huelga!', s:`Están tristes (${Math.round(felicidad() * 100)}%). Piden ganar más.`, op:[['Subir sueldos 10% a todos', 'Vuelven contentos (+15% hoy)'], ['Negarse', 'No trabajan 90 s y −5 ⭐']] };
+  if (e.tipo === 'pizza') return { ico:'🍕', t:'Los gatos proponen un viernes de pizza.', s:'Están felices y quieren celebrarlo juntos.', op:[[`Invitar pizza · ${fmt(gatosTotal() * 6 + 20)}`, '+10% felices y +2 ⭐', gatosTotal() * 6 + 20], ['Otro día', 'No pasa nada']] };
+  if (e.tipo === 'vacaciones') return { ico:'🏖️', t:`${e.nombre}, de ${D.n}, pide un día de vacaciones.`, s:'Descansar es bueno, pero falta un gato hoy.', op:[['Aprobar', 'Todos +5% felices · el piso un poco más lento 2 min'], ['Negar', 'Se enoja: −5% felicidad hoy']] };
+  if (e.tipo === 'hackeo') return { ico:'💻', t:`¡Hackers intentan entrar en ${D.n}!`, s:S.seguro ? 'Tienes seguro: si roban algo, el seguro paga la mitad.' : 'Si entran, pueden robar el 10% de tu saldo.', op:[[`Pagar ciberseguridad · ${fmt(ing * 1.5)}`, 'Los paras a tiempo', ing * 1.5], ['Arriesgarse', 'La mitad de las veces roban']] };
+  if (e.tipo === 'auditoria') return { ico:'📑', t:'Llegó una auditoría a revisar las cuentas.', s:S.deuda > 0 || S.impagos ? 'Tienes deudas: puede haber multa.' : 'Tus cuentas están al día.', op:[['Enseñar los libros', S.deuda > 0 ? 'Riesgo de multa' : 'Debería salir bien (+5 ⭐)'], [`Contratar un contable · ${fmt(ing * 0.6)}`, 'Sale bien seguro (+3 ⭐)', ing * 0.6]] };
+  if (e.tipo === 'aire') return { ico:'🥵', t:'Se rompió el aire acondicionado.', s:'Hace mucho calor y los gatos trabajan incómodos.', op:[[`Repararlo · ${fmt(ing * 0.8)}`, 'Todo normal', ing * 0.8], ['Esperar', '−10% felicidad hoy']] };
+  if (e.tipo === 'proveedor') return { ico:'🚚', t:'El proveedor de comida quiere subir el precio.', s:`Ahora pagas ${S.precioCom || 4} $BCT por gato que almuerza.`, op:[['Aceptar el precio', `Pagas ${(S.precioCom || 4) + 2} por gato, comida buena`], ['Cambiar a uno barato', 'Pagas 3 por gato, pero más gatos se enferman']] };
+  if (e.tipo === 'inversor') { const m = Math.round(totalCuentas(cuentas()) * 3 + 400); return { ico:'🤵', t:`Un inversor quiere poner ${fmt(m)} $BCT en tu empresa.`, s:'A cambio se queda con el 15% de lo que ganes durante 5 días.', op:[['Aceptar el trato', `+${fmt(m)} ahora`], ['No, gracias', 'Te quedas con todo']], m }; }
+  if (e.tipo === 'queja') return { ico:'😠', t:`Un cliente se queja de un trabajo de ${D.n}.`, s:'Puedes devolverle algo de dinero o ignorarlo.', op:[[`Devolver ${fmt(ing)}`, 'Queda contento (+3 ⭐)', ing], ['Ignorarlo', 'Habla mal de ti (−8 ⭐)']] };
+  if (e.tipo === 'rival') return { ico:'🦍', t:`Ronke Corp quiere llevarse a 2 ${D.quien} con más sueldo.`, s:'Si no haces nada, se van.', op:[['Subirles el sueldo 5%', 'Se quedan'], ['Dejarlos ir', 'Pierdes 2 gatos']] };
+  if (e.tipo === 'cumple') return { ico:'🎂', t:`¡Hoy es el cumpleaños de ${e.nombre}, de ${D.n}!`, s:'Una fiesta alegra a todos.', op:[[`Hacer fiesta · ${fmt(nomina() * 0.1 + 20)}`, 'Todos +10% felices hoy', nomina() * 0.1 + 20], ['Solo felicitarlo', 'No pasa nada']] };
+  if (e.tipo === 'inspector') return { ico:'🧐', t:'Llegó un inspector de sanidad.', s:`Higiene del edificio: ${Math.round(higiene() * 100)}%.`, op:[['Enseñarle el edificio', higiene() >= 0.7 ? 'Debería salir bien' : 'Puede haber multa'], ['Pedir que vuelva mañana', '−3 ⭐']] };
+  if (e.tipo === 'candidato') return { ico:'🌟', t:`${e.nombre} quiere trabajar en ${D.n}. Es un gato estrella.`, s:`Rinde mucho (+8% a ${D.n}), pero cobra como 3 gatos.`, op:[['Contratarlo', `Cobra ${fmt(salarioDe(e.dep) * 3)} por día`], ['No, gracias', 'Se va a otra empresa']] };
+  if (e.tipo === 'mes') return { ico:'🏅', t:'¿Quién es el empleado del mes?', s:'El elegido y sus compañeros trabajarán más felices 2 días.', op:e.nombres.map(n => [n, 'Placa en la pared y +10% felicidad']) };
+  return { ico:'💡', t:`Un gato de ${D.n} tiene una idea para ganar más.`, s:'Puede salir bien… o no.', op:[['Escuchar', `Quizá ganes ${fmt(ing * 1.5)}`], ['Ahora no', 'No pasa nada']] };
+}
+function decidir(k){
+  const e = S.evento; if (!e) return; const D = DEP[e.dep], tx = textoEvento(e);
+  if (e.tipo === 'aumento'){ if (k === 0){ S.aumentos[e.dep] += 0.1; S.animo += 0.1; avisar(`💸 Aumento aprobado para ${D.n}`); } else { S.animo -= 0.1; avisar('😾 No les gustó, pero siguen trabajando'); } }
+  if (e.tipo === 'dormido'){ if (k === 0) avisar('⏰ ¡Despierto y a trabajar!'); else { S.animo += 0.05; efecto(e.dep, 0.7, 60); avisar('😴 Lo dejaste descansar'); } }
+  if (e.tipo === 'averia'){ const c = tx.op[0][2]; if (k === 0 && S.bct >= c){ S.bct -= c; S.hoy.out += c; avisar('🔧 Reparado'); } else { efecto(e.dep, 0.6, 120); avisar('🐢 Trabajarán más lento hasta que se arregle solo'); } }
+  if (e.tipo === 'vip'){ if (k === 0){ const o = nuevaOferta(e.dep); if (o){ tab = 'con'; pintarVista(); avisar('⭐ Oferta VIP en tus contratos'); } } }
+  if (e.tipo === 'enfermo'){ const id = D.emp; if (k === 0){ S.enf[id] = enfDe(id) + 1; avisar(`🤒 ${e.nombre} fue a ${abierto(3) ? 'la enfermería' : 'casa'} a recuperarse`); } else if (Math.random() < 0.6){ S.enf[id] = Math.min(nv(id) - 1, enfDe(id) + 2); avisar('🤧 ¡Contagió a dos compañeros!'); } else avisar('😅 Esta vez no contagió a nadie'); armarGatos(); }
+  if (e.tipo === 'huelga'){ if (k === 0){ Object.keys(S.aumentos).forEach(x => S.aumentos[x] += 0.1); S.animo += 0.15; avisar('🤝 Sueldos +10%. ¡Se acabó la huelga!'); } else { Object.keys(DEP).forEach(x => efecto(x, 0.15, 90)); cambiarRep(-5); S.animo -= 0.05; avisar('🪧 ¡Huelga! Nadie trabaja durante 90 segundos'); } }
+  if (e.tipo === 'pizza'){ const c = tx.op[0][2]; if (k === 0 && S.bct >= c){ S.bct -= c; S.hoy.out += c; S.animo += 0.1; cambiarRep(2); fiesta(80); avisar('🍕 ¡Viernes de pizza! Todos felices'); } else avisar('🍕 Será otro día'); }
+  if (e.tipo === 'vacaciones'){ if (k === 0){ S.animo += 0.05; efecto(e.dep, 0.85, 120); avisar(`🏖️ ${e.nombre} se fue de vacaciones. ¡Todos contentos!`); } else { S.animo -= 0.05; avisar('😾 No le gustó nada'); } }
+  if (e.tipo === 'hackeo'){ const c = tx.op[0][2]; if (k === 0 && S.bct >= c){ S.bct -= c; S.hoy.out += c; avisar('🛡️ Ciberseguridad: los hackers no pudieron entrar'); } else if (Math.random() < 0.5){ let r = Math.round(S.bct * 0.1); if (S.seguro) r = Math.round(r / 2); S.bct -= r; S.hoy.out += r; cambiarRep(-4); avisar(`💀 Los hackers robaron ${fmt(r)} $BCT${S.seguro ? ' (el seguro pagó la mitad)' : ''} · −4 ⭐`); } else avisar('😅 Los hackers no lograron entrar'); }
+  if (e.tipo === 'auditoria'){ const c = tx.op[1][2]; if (k === 1 && S.bct >= c){ S.bct -= c; S.hoy.out += c; cambiarRep(3); avisar('📑 El contable dejó todo perfecto (+3 ⭐)'); } else if (S.deuda > 0 || S.impagos){ const m = Math.round(Math.max(60, S.deuda * 0.15) * (S.seguro ? 0.5 : 1)); S.deuda += m; cambiarRep(-5); avisar(`🧾 Multa de la auditoría: ${fmt(m)} $BCT${S.seguro ? ' (el seguro pagó la mitad)' : ''}`); } else { cambiarRep(5); avisar('✅ Auditoría perfecta (+5 ⭐)'); } }
+  if (e.tipo === 'aire'){ const c = tx.op[0][2]; if (k === 0 && S.bct >= c){ S.bct -= c; S.hoy.out += c; avisar('❄️ Aire acondicionado reparado'); } else { S.animo -= 0.1; avisar('🥵 Hace calor… los gatos están molestos'); } }
+  if (e.tipo === 'proveedor'){ if (k === 0){ S.precioCom = (S.precioCom || 4) + 2; S.comBarata = false; avisar(`🚚 Comida buena a ${S.precioCom} por gato`); } else { S.precioCom = 3; S.comBarata = true; avisar('🚚 Cambiaste al proveedor barato'); } }
+  if (e.tipo === 'inversor'){ if (k === 0){ S.bct += tx.m; S.socio = { dias:5 }; avisar(`🤵 El inversor puso ${fmt(tx.m)} $BCT. Se queda con el 15% de lo que ganes 5 días`); fiesta(40); } else avisar('🤵 El inversor se fue'); }
+  if (e.tipo === 'queja'){ const c = tx.op[0][2]; if (k === 0 && S.bct >= c){ S.bct -= c; S.hoy.out += c; cambiarRep(3); avisar('🤝 El cliente quedó contento (+3 ⭐)'); } else { cambiarRep(-8); avisar('😠 El cliente habla mal de tu empresa (−8 ⭐)'); } }
+  if (e.tipo === 'rival'){ if (k === 0){ S.aumentos[e.dep] += 0.05; avisar('💪 Se quedan contigo'); } else { S.nv[D.emp] = Math.max(1, nv(D.emp) - 2); armarGatos(); avisar('🦍 Dos gatos se fueron a Ronke Corp'); } }
+  if (e.tipo === 'cumple'){ const c = tx.op[0][2]; if (k === 0 && S.bct >= c){ S.bct -= c; S.hoy.out += c; S.animo += 0.1; fiesta(80); avisar(`🎉 ¡Fiesta para ${e.nombre}!`); } else avisar('🎂 ¡Feliz cumpleaños!'); }
+  if (e.tipo === 'inspector'){ if (k === 0){ if (higiene() >= 0.7 || Math.random() < 0.3){ cambiarRep(4); avisar('✅ Todo en orden. El inspector se fue contento (+4 ⭐)'); } else { const m = Math.max(50, nomina() * 0.2); S.deuda += m; cambiarRep(-4); avisar(`🧾 Multa de sanidad: ${fmt(m)} $BCT`); } } else { cambiarRep(-3); avisar('🧐 Volverá otro día (−3 ⭐)'); } }
+  if (e.tipo === 'candidato'){ if (k === 0){ S.estrellas[e.dep]++; avisar(`🌟 ${e.nombre} ya trabaja en ${D.n}`); } }
+  if (e.tipo === 'mes'){ S.premio = 2; S.st.mes = 1; avisar(`🏅 ${e.nombres[k]} es el empleado del mes. ¡Todos más felices!`); fiesta(60); }
+  if (e.tipo === 'idea'){ if (k === 0){ if (Math.random() < 0.7){ const v = Math.max(20, ritmo(e.dep) * D.precio * 60); ganar(v); avisar(`💡 ¡Buena idea! +${fmt(v)} $BCT`); fiesta(40); } else avisar('🤷 La idea no funcionó'); } }
+  S.st.eventos++; S.evento = null; tEvento = 40 + Math.random() * 50; $('capa').style.display = 'none';
+}
+function abrirEvento(){
+  const e = S.evento; if (!e) return; const tx = textoEvento(e);
+  capa(`<div style="font-size:50px">${tx.ico}</div><h2>${e.tipo === 'mes' ? 'Empleado del mes' : PISOS[DEP[e.dep].p].n}</h2><p><b>${tx.t}</b></p><p class="nota">${tx.s}</p>
+    ${tx.op.map((o, k) => `<button class="ok" data-decidir="${k}" style="${k ? 'background:linear-gradient(180deg,#f3e3cc,#e3cdb0);color:var(--texto)' : ''}" ${k === 0 && o[2] && S.bct < o[2] ? 'disabled' : ''}>${o[0]}<br><small style="font-size:12px;font-weight:600">${o[1]}</small></button>`).join('')}`);
+}
+
+// ---------- dibujar el piso ----------
+let reloj = 0, flotan = [], vuelan = [], chispas = [];
+const nombrePiso = p => PISOS[p].id === 'oficina' ? ['Mi cuarto', 'Oficina pequeña', 'Oficina', 'Sala de trading'][Math.min(3, nv('amp'))] : PISOS[p].n;
+const depPiso = () => Object.keys(DEP).find(d => DEP[d].p === S.piso);
+// cada gato tiene su propio ánimo: el de la empresa + su carácter + lo que hagas con él
+const claveG = g => S.piso + '-' + g.k;
+const caracter = g => (((g.k * 37 + S.piso * 13) % 9) - 4) * 0.05;
+function humorGato(g){ if (g.cama) return 0.55; if (g.jefe) return Math.max(0.9, felicidad()); return Math.max(0.2, Math.min(1.5, felicidad() + caracter(g) + ((S.humor || {})[claveG(g)] || 0))); }
+const caraHumor = h => h >= 1.1 ? '😺' : h < 0.8 ? '😿' : '😐';
+function causas(){
+  const c = [], f = felicidad(), g = Math.max(1, gatosTotal());
+  if (S.dobleDias > 0) c.push([+1, '💰', '¡Nos pagaron doble!']);
+  if (S.premio > 0) c.push([+1, '🏅', 'Hay empleado del mes']);
+  if (S.animo > 0.04) c.push([+1, '🎉', 'Hoy pasó algo bonito']);
+  if (descanso() >= g * 1.2) c.push([+1, '🛋️', 'Hay sitio para descansar']);
+  if (S.horario === 'corta') c.push([+1, '🌴', 'La semana corta']);
+  if (S.pausas === 'largas') c.push([+1, '☕', 'Las pausas largas']);
+  if (S.deuda > 0) c.push([-1, '💸', 'No nos han pagado']);
+  if (S.diaT >= ALM1 && S.hambre > 0.2) c.push([-1, '🍽️', 'Tengo hambre: no hubo comida para todos']);
+  if (S.horario === 'extra') c.push([-1, '🕘', 'Demasiadas horas extra']);
+  if (S.pausas === 'cortas') c.push([-1, '⏱️', 'Casi no descansamos']);
+  if (descanso() < g) c.push([-1, '🛋️', 'No hay dónde descansar']);
+  if (higiene() < 0.6) c.push([-1, '🧹', 'El edificio está sucio']);
+  if (totalEnf() >= 2) c.push([-1, '🤒', 'Hay compañeros enfermos']);
+  if (S.animo < -0.04) c.push([-1, '😾', 'Algo nos molestó hoy']);
+  if (!c.length) c.push([f >= 1 ? 1 : 0, '😐', 'Todo normal']);
+  return c;
+}
+function repartoAnimo(){ const f = felicidad(), n = gatosTotal(), cl = v => Math.max(0, Math.min(1, v)); const fel = Math.round(n * cl((f + 0.2 - 1.1) / 0.4)), tri = Math.round(n * cl((0.8 - (f - 0.2)) / 0.4)); return { fel, tri:Math.min(n - fel, tri), nor:Math.max(0, n - fel - tri) }; }
+function rolGato(g){
+  const id = PISOS[S.piso].id;
+  if (g.jefe) return { n:'Tú, el jefe', id:null };
+  if (g.cama) return { n:'Enfermo, descansando', id:null };
+  if (g.cocina) return { n:'Cocinero', id:'coci' };
+  if (id === 'sotano') return { n:'Limpiador', id:'limp' };
+  if (id === 'oficina') return { n:'Trader', id:'escr' };
+  if (id === 'cafe') return { n:'Almorzando o descansando', id:null };
+  if (id === 'enfer') return { n:'Enfermera', id:'enfe' };
+  if (id === 'juntas') return { n:'Analista', id:'cafe' };
+  if (id === 'server') return { n:'Técnico de servidores', id:null };
+  if (id === 'ejec') return { n:'Gestor de fondos', id:'ejec' };
+  return { n:'Técnico', id:null };
+}
+const nombreGato = g => g.jefe ? 'Jefe' : NOMBRES[(g.k * 5 + S.piso * 3) % NOMBRES.length];
+let fichaG = null;
+function fichaGato(g){
+  fichaG = g; const h = humorGato(g), r = rolGato(g), cs = causas(), pc = h < 0.8 ? cs.filter(c => c[0] < 0) : cs.filter(c => c[0] >= 0), piensa = (pc[0] || cs[0])[2];
+  const sal = r.id ? salarioEmp(r.id) : 0, fel = (S.felicitados || {})[claveG(g)];
+  capa(`<canvas data-cara="${g.c}" style="width:64px;height:84px"></canvas><h2>${nombreGato(g)} ${caraHumor(h)}</h2><p style="margin:0">${r.n}${sal ? ` · cobra ${fmt(sal)}/día` : ''}</p>
+    <div class="linea" style="display:block;margin:8px 0;text-align:left"><b>Ánimo ${Math.round(h * 100)}%</b>${barraPct(h / 1.4, h < 0.8 ? 'mal' : '')}<small style="display:block;color:var(--tenue);margin-top:4px">💭 «${g.cama ? 'Me siento mal… quiero curarme pronto' : g.jefe ? '¡Esta empresa va a ser enorme!' : piensa}»</small></div>
+    ${g.jefe || g.cama ? '' : `<button class="ok" data-gato="fel" ${fel ? 'disabled' : ''}>💬 Felicitarlo${fel ? ' (ya hoy)' : ''}<br><small style="font-size:12px;font-weight:600">Gratis · +15% su ánimo</small></button>
+    <button class="ok" data-gato="bono" ${S.bct >= sal + 10 ? '' : 'disabled'}>🎁 Bono personal · ${fmt(sal + 10)}<br><small style="font-size:12px;font-weight:600">+35% su ánimo</small></button>
+    ${r.id && nv(r.id) > (r.id === 'escr' ? 0 : 1) ? `<button class="ok" data-gato="fuera" style="background:linear-gradient(180deg,#f3e3cc,#e3cdb0);color:var(--texto)">🚪 Despedirlo<br><small style="font-size:12px;font-weight:600">Ahorras su sueldo · los demás −5%</small></button>` : ''}`}
+    <button data-cerrar style="padding:6px;color:var(--tenue)">Cerrar</button>`);
+  document.querySelectorAll('#capaC [data-cara]').forEach(cv => caraCanvas(+cv.dataset.cara, cv));
+}
+function accionGato(a){
+  const g = fichaG; if (!g) return; const k = claveG(g), r = rolGato(g); S.humor = S.humor || {}; S.felicitados = S.felicitados || {};
+  if (a === 'fel'){ S.humor[k] = (S.humor[k] || 0) + 0.15; S.felicitados[k] = 1; S.animo += 0.01; g.boc = '♥'; g.bocT = 2; avisar(`💬 Felicitaste a ${nombreGato(g)}. ¡Está contento!`); }
+  if (a === 'bono'){ const c = (r.id ? salarioEmp(r.id) : 0) + 10; if (S.bct < c) return; S.bct -= c; S.hoy.out += c; S.humor[k] = (S.humor[k] || 0) + 0.35; g.boc = '😺'; g.bocT = 2.5; avisar(`🎁 Bono para ${nombreGato(g)}: ¡muy feliz!`); }
+  if (a === 'fuera' && r.id){ S.nv[r.id]--; S.animo -= 0.05; delete S.humor[k]; avisar(`🚪 Despediste a ${nombreGato(g)}. Los demás están preocupados`); $('capa').style.display = 'none'; armarGatos(); pintarVista(); return; }
+  fichaGato(g);
+}
+// tocar un gato en la escena
+C.addEventListener('click', e => {
+  if (!G) return; const rc = C.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top; let mejor = null, dm = G.tw * 0.75;
+  for (const g of gatos){ const [gx, gy] = P(g.i, g.j, g.estado === 'silla' ? (g.z || 0) : 0), d = Math.hypot(x - gx, y - (gy - G.tw * 0.55)); if (d < dm){ dm = d; mejor = g; } }
+  if (mejor) fichaGato(mejor);
+});
+function abrirPago(){
+  const P0 = S.pend; if (!P0) return; const t = totalCuentas(P0) + S.deuda, doble = t + P0.sal;
+  capa(`<div style="font-size:50px">💰</div><h2>Día de pago</h2><p>Salarios ${fmt(P0.sal)} · otras cuentas ${fmt(totalCuentas(P0) - P0.sal)}${S.deuda ? ` · deuda ${fmt(S.deuda)}` : ''}</p>
+    <button class="ok" data-pago="normal" ${S.bct >= t ? '' : 'disabled'}>Pagar normal · ${fmt(t)}<br><small style="font-size:12px;font-weight:600">Contentos: +5% hoy</small></button>
+    <button class="ok" data-pago="doble" ${S.bct >= doble ? '' : 'disabled'} style="background:linear-gradient(180deg,#7fd88f,#3aa856)">💰 Pagar doble · ${fmt(doble)}<br><small style="font-size:12px;font-weight:600">¡Muy felices! +15% hoy y +12% durante 2 días</small></button>
+    <button class="ok" data-pago="tarde" style="background:linear-gradient(180deg,#f3e3cc,#e3cdb0);color:var(--texto)">Pagar mañana<br><small style="font-size:12px;font-weight:600">Se quedan sin cobrar: tristes y −2 ⭐</small></button>`);
+}
+function pagar(tipo){
+  const P0 = S.pend; if (!P0) return; $('capa').style.display = 'none';
+  if (tipo === 'normal') pagarNomina(true);
+  if (tipo === 'doble'){ const extra = P0.sal; pagarNomina(true); if (S.bct >= extra){ S.bct -= extra; S.hoy.out += extra; S.animo += 0.1; S.dobleDias = 2; S.st.dobles = (S.st.dobles || 0) + 1; fiesta(120); avisar('💰 ¡Pago doble! Los gatos saltan de alegría'); } }
+  if (tipo === 'tarde'){ S.pend = null; S.deuda += totalCuentas(P0); S.impagos++; S.animo -= 0.1; cambiarRep(-2); avisar('😿 Hoy nadie cobró. Los gatos están tristes'); }
+  pintarVista();
+}
+function burbuja(fel){ const d = depPiso(); if (d && !activosDe(d).length) return azar(['💤', '?', '💤']); if (fel < 0.75 && Math.random() < 0.5) return '💢'; return azar(['$', '$', '♪', '!', '♥', '☕']); }
+function dibujar(){
+  const p = S.piso, cerrado = !abierto(p);
+  const k = claveFondo(p, cerrado); if (k !== fondoK || !fondo){ fondoK = k; hornear(p, cerrado); }
+  X.setTransform(G.d, 0, 0, G.d, 0, 0);
+  X.drawImage(fondo, 0, 0, G.W, G.H);
+  if (cerrado) return;
+  if (PISOS[p].id === 'oficina' && S.mk && nv('amp') >= 2) teleBolsa();
+  const L = cosasDelPiso(p); L.sort((a, b) => a.d - b.d).forEach(o => o.f());
+  if (PISOS[p].id === 'azotea') baranda();
+  if (p <= 1){ const [x, y] = P(0.2, 0.2, G.V * 2.6), [x2, y2] = P(0.2, 0.2, G.V * 2.0); X.strokeStyle = LINEA; X.lineWidth = 1.5; X.beginPath(); X.moveTo(x, y); X.lineTo(x2, y2); X.stroke(); const gl = X.createRadialGradient(x2, y2 + 6, 2, x2, y2 + 6, 40); gl.addColorStop(0, '#fff3b0cc'); gl.addColorStop(1, '#fff3b000'); X.fillStyle = gl; X.beginPath(); X.arc(x2, y2 + 6, 40, 0, 7); X.fill(); X.fillStyle = '#fff3b0'; X.strokeStyle = LINEA; X.beginPath(); X.arc(x2, y2 + 6, 5, 0, 7); X.fill(); X.stroke(); }
+  const ev = S.evento && DEP[S.evento.dep].p === p ? gatos[0] : null;
+  for (const g of gatos){ const b = g === ev ? (Math.floor(reloj * 3) % 2 ? '!' : '🔔') : g.boc; if (b) bocadillo(g.i, g.j, b, g.estado === 'silla' ? (g.z || 0) : 0); }
+  X.textAlign = 'center'; X.font = '700 16px Fredoka,sans-serif';
+  flotan = flotan.filter(t => { t.v -= 1 / 60; const yy = t.y - (1.3 - t.v) * 34; X.globalAlpha = Math.max(0, Math.min(1, t.v * 2)); X.lineWidth = 3; X.strokeStyle = '#fff'; X.strokeText(t.t, t.x, yy); X.fillStyle = '#2f9a4d'; X.fillText(t.t, t.x, yy); X.globalAlpha = 1; return t.v > 0; });
+}
+
+// ---------- interfaz ----------
+let tab = 'per';
+function pintarAscensor(){
+  const evP = S.evento ? DEP[S.evento.dep].p : -1;
+  $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${abierto(k) ? PISOS[k].ico : '🔒'}</button>`).join('');
+}
+function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, (c % 2) * 384, Math.floor(c / 2) * 512, 96, 128, -8, -14, 96, 128); }
+function txtMej(m){
+  if (m.emp){ const d = depDeEmp(m.id), un = M[m.id].base * 2 ** hitos(nv(m.id)) * extra[m.id]() * remDe(m.id) * multi(); const enf = enfDe(m.id), cab = m.id === 'escr' && capOfi() < 1e9 ? ` · caben ${capOfi()}` : ''; return `+${fmt(un * DEP[d].precio)} $BCT/s · cobra ${fmt(salarioDe(d))}/día${cab}${enf ? ` · 🤒${enf}` : ''}`; }
+  if (m.staff){ const enf = enfDe(m.id); return `${m.txt} · ${fmt(salarioEmp(m.id))}/día${enf ? ` · 🤒${enf}` : ''}`; }
+  if (m.id === 'solar') return `+${fmt(450 * 2 ** hitos(nv('solar')) * 2 ** S.rem.azotea)} $BCT/s cada uno`;
+  return m.txt;
+}
+function barraPct(v, c = ''){ return `<div class="barra ${c}"><i style="width:${Math.max(0, Math.min(100, v * 100))}%"></i></div>`; }
+function pintarVista(){
+  const v = $('vista'), p = S.piso;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('sel', b.dataset.tab === tab));
+  if (tab === 'per'){
+    if (!abierto(p)){ v.innerHTML = `<div class="titulo"><b>🔒 ${PISOS[p].n}</b></div><p style="margin:0;color:var(--tenue)">Este piso se abre cuando la empresa gane ${fmt(PISOS[p].abre)} $BCT en total. Firma contratos y haz crecer los pisos de abajo.</p>`; return; }
+    const lista = MEJ.filter(m => m.p === p);
+    v.innerHTML = `<div class="titulo"><b>Equipo · ${nombrePiso(p)}</b><div class="cuanto">${[1, 10, 'max'].map(c => `<button data-cuanto="${c}" class="${S.cuanto === c ? 'sel' : ''}">${c === 'max' ? 'Máx' : 'x' + c}</button>`).join('')}</div></div>
+      <div class="mejoras" style="--n:${Math.min(3, lista.length)}">${lista.map(m => { const n = nv(m.id), sig = HITOS.find(h => h > n), ant = [0, ...HITOS].filter(h => h <= n).pop();
+        return `<div class="mej"><div class="arriba"><div class="ic">${m.pj !== undefined ? `<canvas data-cara="${m.pj}"></canvas>` : m.ico}</div><span class="nv" data-nv="${m.id}"></span></div><b title="${m.n}">${m.c}</b>
+        <small data-txt="${m.id}">${txtMej(m)}</small>${m.emp || m.id === 'solar' ? `<div class="hito" title="Al nivel ${sig}: rinden x2"><i style="width:${sig ? (n - ant) / (sig - ant) * 100 : 100}%"></i></div>` : ''}
+        <button class="comprar" data-comprar="${m.id}"><span class="mon"></span><span data-precio="${m.id}"></span></button></div>`; }).join('')}</div>`;
+    v.querySelectorAll('[data-cara]').forEach(cv => caraCanvas(+cv.dataset.cara, cv));
+  }
+  else if (tab === 'con'){
+    const of = S.ofertas.map(o => { const D = DEP[o.dep], lleno = activosDe(o.dep).length >= capacidad(o.dep);
+      return `<div class="linea" style="${o.vip ? 'border-color:#f2c14e;background:#fff8dc' : ''}"><span class="e">${D.ico}</span><div class="t"><b>${o.n}</b><small>${o.cli} · paga <b style="color:var(--verde2)">${fmt(o.pago)}</b> · plazo ${tiempo(o.plazo)} · se va en <span data-exp="${o.id}">${Math.ceil(o.exp)}s</span></small></div><button class="btnN" data-aceptar="${o.id}" ${lleno ? 'disabled' : ''}>${lleno ? 'Lleno' : 'Firmar'}</button><button class="btnX" data-rechazar="${o.id}" aria-label="Rechazar">✕</button></div>`; });
+    const ac = S.activos.map((c, k) => { const D = DEP[c.dep], primero = activosDe(c.dep)[0] === c;
+      return `<div class="linea"><span class="e">${D.ico}</span><div class="t"><b>${c.n}</b><small>${c.cli} · ${fmt(c.pago)} · <span data-t="${c.id}">${primero ? (c.t > 0 ? 'quedan ' + tiempo(c.t) : '⏰ tarde') : 'en espera'}</span></small><div class="barra verde"><i data-pr="${c.id}" style="width:${Math.min(100, c.hecho / c.w * 100)}%"></i></div></div></div>`; });
+    v.innerHTML = `<div class="titulo"><b>Órdenes de clientes</b>${nv('secre') ? `<button class="btnN ${S.autoAcepta ? '' : 'btnM'}" data-auto="1" style="padding:3px 9px;font-size:12px">📞 Secretaria: ${S.autoAcepta ? 'firma sola' : 'apagada'}</button>` : '<small style="color:var(--tenue)">Una secretaria los firmaría sola</small>'}</div>
+      <div class="filas">${ac.length ? `<small style="color:var(--tenue)">En curso</small>${ac.join('')}` : ''}${of.length ? `<small style="color:var(--tenue)">Ofertas nuevas</small>${of.join('')}` : `<p style="margin:4px 0;color:var(--tenue)">No hay ofertas ahora. Los clientes llegan solos cada poco.</p>`}</div>`;
+  }
+  else if (tab === 'mer'){
+    const a = S.mkSel, A = ACTIVOS[a], m = S.mk[a], ac = acierto(), lib = Math.max(0, limiteOp() - enJuego());
+    const fila = k => { const c = cambio(k); return `<button class="linea mkA ${k === a ? 'sel' : ''}" data-mk-sel="${k}"><span class="e">${ACTIVOS[k].ico}</span><div class="t"><b>${k} <span data-mkp="${k}">${S.mk[k].p.toFixed(2).replace('.', ',')}</span></b><small data-mkc="${k}" style="color:${c >= 0 ? 'var(--verde2)' : '#d04a5e'}">${c >= 0 ? '+' : ''}${c.toFixed(1).replace('.', ',')}%</small></div><span data-mks="${k}">${lineaSvg(S.mk[k].h.slice(-40), 64, 26, c >= 0 ? '#2f9a4d' : '#d04a5e')}</span></button>`; };
+    const pos = Object.keys(S.pos).map(k => { const x = S.pos[k], g = gananciaPos(k, x); return `<div class="linea"><span class="e">${x.lado > 0 ? '🟢' : '🔴'}</span><div class="t"><b>${ACTIVOS[k].n} · ${x.lado > 0 ? 'compra' : 'venta'} de ${fmt(x.cost)}</b><small data-mkg="${k}" style="color:${g >= 0 ? 'var(--verde2)' : '#d04a5e'}">${g >= 0 ? 'Ganas +' : 'Pierdes −'}${fmt(Math.abs(g))} $BCT</small></div><button class="btnN" data-mk-cerrar="${k}">Cerrar</button></div>`; });
+    v.innerHTML = `<div class="titulo"><b>Mercado</b><span class="chip">Límite ${fmt(lib)} de ${fmt(limiteOp())}</span></div>
+      <div class="filas">
+        ${(S.noticias || []).length ? `<div class="linea" style="display:block;background:#fffbe8"><b>📰 Noticias</b>${S.noticias.map(n => `<small style="display:block;color:var(--tenue)">${n.dir > 0 ? '📈' : '📉'} <b>${n.a}</b> · ${n.t}</small>`).join('')}</div>` : ''}
+        <div class="mkLista">${Object.keys(ACTIVOS).map(fila).join('')}</div>
+        <div class="linea" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${A.ico} ${A.n}</b><span class="chip">${ac ? `📊 Analistas (${Math.round(ac * 100)}%): ${m.pron === undefined || m.pron === null ? '…' : flecha(m.pron)}` : '📊 Sin analistas: no hay pronóstico'}</span></div>
+          <div data-mkg2="${a}" style="margin:4px 0">${lineaSvg(m.h, 300, 40, cambio(a) >= 0 ? '#2f9a4d' : '#d04a5e').replace('width="300"', 'width="100%" preserveAspectRatio="none"')}</div>
+          <div class="cuanto" style="width:100%;margin-bottom:5px">${[0.1, 0.25, 0.5].map(p => `<button style="flex:1;padding:4px 2px" data-mk-pct="${p}" class="${S.mkPct === p ? 'sel' : ''}">${Math.round(p * 100)}% · ${fmt(Math.floor(Math.min(S.bct * p, lib)))}</button>`).join('')}</div>
+          <div style="display:flex;gap:6px"><button class="btnN" style="flex:1;background:#2f9a4d" data-mk-op="1" ${S.pos[a] ? 'disabled' : ''}>🟢 Comprar (sube)</button><button class="btnN" style="flex:1;background:#d04a5e" data-mk-op="-1" ${S.pos[a] ? 'disabled' : ''}>🔴 Vender (baja)</button></div>
+          <small style="color:var(--tenue)">Si aciertas ganas, si fallas pierdes. Más traders y pantallas = más límite. Más analistas = mejores pronósticos.</small></div>
+        ${pos.length ? `<small style="color:var(--tenue)">Operaciones abiertas</small>${pos.join('')}` : ''}
+      </div>`;
+  }
+  else if (tab === 'fin'){
+    const filas = Object.keys(SAL).filter(id => nv(id)).map(id => { const d = depDeEmp(id), e = enfDe(id); return `<div class="linea"><span class="e">${ICO_EMP[id]}</span><div class="t"><b>${NOM_EMP[id]}: ${nv(id)} × ${fmt(salarioEmp(id))}</b><small>= ${fmt(nv(id) * salarioEmp(id))} $BCT por día${d && S.aumentos[d] ? ` · aumento +${Math.round(S.aumentos[d] * 100)}%` : ''}${e ? ` · 🤒 ${e} enfermos (cobran igual)` : ''}</small></div></div>`; });
+    filas.push(`<div class="linea"><span class="e">🍽️</span><div class="t"><b>Comida de hoy: ${fmt(S.comidaHoy || 0)} $BCT</b><small>${abierto(2) ? `4 $BCT por gato que almuerza · comedor para ${Math.floor(comedor())}` : 'Abre la cocina para dar de comer a los gatos'}</small></div></div>`);
+    v.innerHTML = `<div class="titulo"><b>Finanzas · Día ${S.dia}</b><span class="chip">Nómina en <span data-dia>${tiempo(DIA - S.diaT)}</span></span></div>
+      <div class="filas">
+        ${S.pend ? `<div class="linea" style="border-color:#f2c14e;background:#fff8dc"><span class="e">💰</span><div class="t"><b>Cuentas del día: ${fmt(totalCuentas(S.pend))} $BCT</b><small>Salarios ${fmt(S.pend.sal)} · alquiler ${fmt(S.pend.alq)}${S.pend.pub ? ' · publicidad ' + fmt(S.pend.pub) : ''}${S.pend.pre ? ' · banco ' + fmt(S.pend.pre) : ''}${S.pend.com ? ' · comida ' + fmt(S.pend.com) : ''}${S.pend.seg ? ' · seguro ' + fmt(S.pend.seg) : ''}${S.pend.soc ? ' · socio 15% ' + fmt(S.pend.soc) : ''}</small></div><button class="btnN" data-nomina="1">Pagar</button></div>` : ''}
+        ${S.imp ? `<div class="linea" style="border-color:#5a9ad6;background:#e8f2ff"><span class="e">🏛️</span><div class="t"><b>Impuestos: ${fmt(S.imp.c)} $BCT</b><small>10% de lo que ganaste en 5 días. Si no pagas a tiempo: multa</small></div><button class="btnN" data-impuesto="1">Pagar</button></div>` : ''}
+        <div class="linea"><span class="e">📅</span><div class="t"><b>Hoy: +${fmt(S.hoy.in)} entró · −${fmt(S.hoy.out)} salió</b><small>Al terminar el día pagas ${fmt(totalCuentas(cuentas()))}: salarios ${fmt(nomina())} · alquiler ${fmt(alquiler())}${MARKETING[S.marketing].coste() ? ' · publicidad ' + fmt(MARKETING[S.marketing].coste()) : ''}${S.prestamo ? ' · banco ' + fmt(S.prestamo.cuota) : ''}${S.comidaHoy ? ' · comida ' + fmt(S.comidaHoy) : ''}${S.seguro ? ' · seguro ' + fmt(costeSeguro()) : ''}${ventaLuz() ? ` · la azotea vende luz por ${fmt(ventaLuz())}/s` : ''}</small><div class="barra"><i data-diab style="width:${S.diaT / DIA * 100}%"></i></div></div></div>
+        ${S.deuda > 0 ? `<div class="linea" style="border-color:#e0566a;background:#ffe9ec"><span class="e">⚠️</span><div class="t"><b>Debes ${fmt(S.deuda)} $BCT</b><small>Los gatos trabajan peor. Si no pagas otro día, algunos renuncian.</small></div><button class="btnN" data-deuda="1">Pagar</button></div>` : ''}
+        ${S.ayer ? `<div class="linea"><span class="e">${S.ayer.neto >= 0 ? '📈' : '📉'}</span><div class="t"><b>Ayer ganaste ${fmt(S.ayer.neto)} $BCT</b><small>Entró ${fmt(S.ayer.in)} · pagaste ${fmt(S.ayer.out)}</small></div></div>` : ''}
+        <div class="linea"><span class="e">🏦</span><div class="t"><b>${S.prestamo ? `Préstamo: ${S.prestamo.dias} días de ${fmt(S.prestamo.cuota)}` : 'Pedir un préstamo al banco'}</b><small>${S.prestamo ? 'Se paga solo con las cuentas de cada día' : `Te dan ${fmt(Math.round(totalCuentas(cuentas()) * 5 + 200))} y devuelves un 15% más en 5 días`}</small></div>${S.prestamo ? '' : '<button class="btnN" data-prestamo="1">Pedir</button>'}</div>
+        <div class="linea"><span class="e">🏛️</span><div class="t"><b>Impuestos cada 5 días</b><small>Faltan ${5 - ((S.dia - 1) % 5)} días · llevas ${fmt(S.ganImp)} de ganancia</small></div></div>
+        ${filas.join('')}
+      </div>`;
+  }
+  else if (tab === 'jef'){
+    const seg = (grupo, obj, clave) => `<div class="cuanto" style="width:100%">${Object.keys(obj).map(k => `<button style="flex:1;padding:5px 2px" data-${grupo}="${k}" class="${S[clave] === k ? 'sel' : ''}">${obj[k].n}</button>`).join('')}</div>`;
+    const bono = Math.round(nomina() * 0.25 + 30);
+    v.innerHTML = `<div class="titulo"><b>Decisiones del jefe</b><span class="chip">⭐ Reputación ${Math.round(S.rep)}</span></div>
+      <div class="filas">
+        ${(() => { const a = repartoAnimo(), cs = causas(); return `<div class="linea" style="display:block"><b>😺 Ánimo del equipo: ${Math.round(felicidad() * 100)}%</b><div style="display:flex;gap:10px;font-weight:700;margin:3px 0">😺 ${a.fel} felices <span>😐 ${a.nor}</span> <span>😿 ${a.tri} tristes</span></div>${cs.slice(0, 4).map(c => `<small style="display:block;color:${c[0] > 0 ? 'var(--verde2)' : c[0] < 0 ? '#d04a5e' : 'var(--tenue)'}">${c[1]} ${c[2]}</small>`).join('')}<small style="display:block;color:var(--tenue)">Toca un gato en la escena para hablar con él</small></div>`; })()}
+        <div class="linea" style="display:block"><b>🕘 Horario de trabajo</b>${seg('horario', HORARIOS, 'horario')}<small style="color:var(--tenue)">${HORARIOS[S.horario].t}</small></div>
+        <div class="linea" style="display:block"><b>☕ Pausas para descansar</b>${seg('pausas', PAUSAS, 'pausas')}<small style="color:var(--tenue)">${PAUSAS[S.pausas].t}</small></div>
+        <div class="linea"><span class="e">🧼</span><div class="t"><b>Higiene ${Math.round(higiene() * 100)}% · 🤒 ${totalEnf()} enfermos</b><small>${higiene() < 0.6 ? 'Edificio sucio: contrata limpiadores en el sótano' : 'Limpio. Pocos enfermos si comen bien y descansan'}${abierto(3) ? '' : ' · la enfermería se abre con 5K'}</small></div></div>
+        <div class="linea" style="display:block"><b>📣 Publicidad</b>${seg('marketing', MARKETING, 'marketing')}<small style="color:var(--tenue)">${MARKETING[S.marketing].t}${S.marketing !== 'nada' ? ` · cuesta ${fmt(MARKETING[S.marketing].coste())} al día` : ''}</small></div>
+        ${S.meta ? `<div class="linea"><span class="e">🎯</span><div class="t"><b>Meta de la junta: ganar ${fmt(S.meta.obj)}</b><small>${fmt(avanceMeta())} de ${fmt(S.meta.obj)} · quedan ${Math.max(0, S.meta.fin - S.dia)} días · premio: 10% y +6 ⭐</small>${barraPct(avanceMeta() / S.meta.obj)}</div></div>` : ''}
+        <div class="linea"><span class="e">🛡️</span><div class="t"><b>Seguro de empresa ${S.seguro ? '(activo)' : ''}</b><small>${fmt(costeSeguro() || Math.round(nomina() * 0.04 + 25))} al día · paga la mitad de robos y multas</small></div><button class="btnN ${S.seguro ? 'btnM' : ''}" data-seguro="1">${S.seguro ? 'Quitar' : 'Contratar'}</button></div>
+        ${Object.keys(DEP).filter(depAbierto).map(d => `<div class="linea"><span class="e">🎓</span><div class="t"><b>Curso para ${DEP[d].quien} ${nivelCurso(d) ? '· nivel ' + nivelCurso(d) : ''}</b><small>+10% a ${DEP[d].n} para siempre${nivelCurso(d) ? ` (ya +${nivelCurso(d) * 10}%)` : ''}</small></div><button class="btnN" data-curso="${d}" ${S.bct >= costeCurso(d) ? '' : 'disabled'}>${fmt(costeCurso(d))}</button></div>`).join('')}
+        ${S.socio ? `<div class="linea"><span class="e">🤵</span><div class="t"><b>Socio inversor</b><small>Se lleva el 15% de lo que ganes · quedan ${S.socio.dias} días</small></div></div>` : ''}
+        <div class="linea"><span class="e">🎁</span><div class="t"><b>Dar un bono a todos</b><small>Todos +15% felices hoy</small></div><button class="btnN" data-bono="${bono}" ${S.bct >= bono ? '' : 'disabled'}>${fmt(bono)}</button></div>
+        <div class="linea"><span class="e">⭐</span><div class="t"><b>Reputación ${Math.round(S.rep)}/100</b><small>Los clientes pagan x${pagoRep().toFixed(2).replace('.', ',')}. Sube con trabajos a tiempo, impuestos y publicidad. Baja con retrasos, quejas y deudas.</small>${barraPct(S.rep / 100)}</div></div>
+        ${Object.keys(DEP).some(d => S.estrellas[d]) ? `<div class="linea"><span class="e">🌟</span><div class="t"><b>Gatos estrella</b><small>${Object.keys(DEP).filter(d => S.estrellas[d]).map(d => `${DEP[d].n}: ${S.estrellas[d]}`).join(' · ')}</small></div></div>` : ''}
+      </div>`;
+  }
+  else if (tab === 'emp'){
+    const acc = accionesPosibles();
+    const mis = visibles().map(k => { const m = mision(k), ok = m.v >= m.meta;
+      return `<div class="linea"><span class="e">${ok ? '✅' : '📋'}</span><div class="t"><b>${m.t}</b><small>Premio: ${fmt(m.prem)} $BCT</small>${barraPct(m.v / m.meta)}</div><button class="btnN" data-cobrar="${k}" ${ok ? '' : 'disabled'}>Cobrar</button></div>`; });
+    v.innerHTML = `<div class="titulo"><b>Gatos Corp · ${S.mh.length} metas cumplidas</b><span class="chip">📈 ${S.acc} acciones</span></div>
+      <div class="filas">${mis.join('')}
+      <div class="linea"><span class="e">🔔</span><div class="t"><b>Salir a bolsa</b><small>${S.total >= 1e6 ? `Empiezas de cero y ganas ${acc} acciones (+${acc * 10}% para siempre)` : `Se abre cuando la empresa gane 1M (${fmt(S.total)})`}</small></div><button class="btnN" data-bolsa="1" ${S.total >= 1e6 && acc > 0 ? '' : 'disabled'}>Salir</button></div>
+      <button class="btnN btnM" data-wallet="1">👛 Wallet</button></div>`;
+  }
+  actualizar();
+}
+function pintarPiso(){
+  const p = S.piso, cerr = $('cerrado');
+  if (!abierto(p)){ cerr.style.display = 'block'; cerr.innerHTML = `<b>🔒 ${PISOS[p].n}</b><p style="margin:0 0 8px">Se abre cuando la empresa gane <b>${fmt(PISOS[p].abre)} $BCT</b> en total.</p><div class="barra"><i id="cerrB"></i></div>`; } else cerr.style.display = 'none';
+  $('bRem').style.display = abierto(p) ? '' : 'none';
+  $('nombrePiso').textContent = nombrePiso(p);
+  const sig = PISOS.findIndex((x, k) => !abierto(k));
+  $('prox').style.display = sig >= 0 && abierto(p) ? 'block' : 'none';
+  if (sig >= 0) $('prox').innerHTML = `<div class="fila"><span>Próximo: ${PISOS[sig].ico} ${PISOS[sig].n}</span></div><div class="barra"><i id="proxB"></i></div>`;
+  pintarAscensor(); pintarVista();
+}
+function estadoPiso(){
+  if (S.pend) return { t:`💰 Pagar cuentas · ${fmt(totalCuentas(S.pend))}`, jefe:true };
+  if (S.imp) return { t:`🏛️ Pagar impuestos · ${fmt(S.imp.c)} · ${Math.ceil(S.imp.t)}s`, jefe:true };
+  if (S.evento) return { t:`🔔 Supervisar · ${PISOS[DEP[S.evento.dep].p].n}`, jefe:true };
+  const id = PISOS[S.piso].id, d = depPiso();
+  if (!abierto(S.piso)) return null;
+  if (d){ if (!nv(DEP[d].emp) && d !== 'ofi') return { t:`👀 Contrata ${DEP[d].quien} abajo` }; const c = activosDe(d)[0]; return c ? { t:`${DEP[d].ico} ${c.n} · ${Math.floor(c.hecho / c.w * 100)}%`, pr:c.hecho / c.w } : { t:'💤 Sin órdenes · ve a Órdenes', tab:'con' }; }
+  if (id === 'sotano') return { t:`🧹 Higiene del edificio: ${Math.round(higiene() * 100)}%` };
+  if (id === 'cafe') return almuerzo() ? { t:`🍽️ Almuerzo: comen ${S.comidos} de ${Math.max(1, gatosTotal() - totalEnf())} gatos` } : { t:`🍳 Almuerzo en ${tiempo(((ALM0 - S.diaT) + DIA) % DIA)} · comida para ${Math.floor(comedor())}` };
+  if (id === 'enfer') return { t:`🤒 ${totalEnf()} enfermos · 🛏️ ${nv('cama')} · 🩺 ${nv('enfe')}` };
+  if (id === 'juntas') return { t:`📊 Analistas: aciertan ${Math.round(acierto() * 100)}% · +${Math.round((multi() / felicidad() - 1) * 100)}% a todo` };
+  if (id === 'azotea') return { t:`☀️ Vendes luz: +${fmt(ventaLuz())}/s` };
+  return null;
+}
+function actualizar(){
+  $('saldoN').innerHTML = `${fmt(S.bct)} <small>$BCT</small>`;
+  $('porS').innerHTML = `Año ${anio()} · Día ${(S.dia - 1) % DIAS_ANIO + 1} · ⏱ ${tiempo(DIA - S.diaT)}`;
+  const fel = felicidad(); $('felC').textContent = `${fel >= 1 ? '😺' : fel >= 0.75 ? '😐' : '😾'} ${Math.round(fel * 100)}%`; $('felC').classList.toggle('mal', fel < 0.75);
+  $('multi').textContent = `👥 ${gatosTotal()}${totalEnf() ? ' · 🤒' + totalEnf() : ''}`; $('repC').textContent = `⭐ ${Math.round(S.rep)}`;
+  $('turbo').style.display = S.deuda > 0 ? '' : 'none'; if (S.deuda > 0) $('turbo').textContent = `⚠️ −${fmt(S.deuda)}`;
+  const e = estadoPiso(), b = $('bJefe');
+  if (e){ b.style.display = ''; b.classList.toggle('jefe', !!e.jefe); b.innerHTML = `<span>${e.t}</span>${e.pr !== undefined ? `<i style="width:${e.pr * 100}%"></i>` : ''}`; b.dataset.ir = e.tab || ''; } else b.style.display = 'none';
+  { const id = PISOS[S.piso].id, r = S.rem[id]; $('bRem').innerHTML = `🎨 ${ESTILOS[r]} ${'★'.repeat(r)}${'☆'.repeat(3 - r)}`; $('bRem').classList.toggle('puede', r < 3 && S.bct >= costeRem(S.piso)); }
+  document.querySelectorAll('[data-comprar]').forEach(b => { const m = M[b.dataset.comprar], k = cuantos(m);
+    if (!k){ b.disabled = true; b.querySelector('[data-precio]').textContent = m.id === 'amp' && !nv('mueble') && nv('amp') < 3 ? 'Falta escritorio' : m.id === 'escr' ? 'Amplía' : 'Listo'; return; }
+    const c = costeDe(m, k); b.disabled = S.bct < c; b.querySelector('[data-precio]').textContent = (k > 1 ? `x${k} ` : '') + fmt(c); });
+  document.querySelectorAll('[data-nv]').forEach(e => { const m = M[e.dataset.nv]; e.textContent = m.emp ? `${nv(m.id)} 🐱` : `Nv ${nv(m.id)}${m.max ? '/' + m.max : ''}`; });
+  document.querySelectorAll('[data-txt]').forEach(e => e.textContent = txtMej(M[e.dataset.txt]));
+  document.querySelectorAll('[data-pr]').forEach(e => { const c = S.activos.find(x => x.id === +e.dataset.pr); if (c) e.style.width = Math.min(100, c.hecho / c.w * 100) + '%'; });
+  document.querySelectorAll('[data-t]').forEach(e => { const c = S.activos.find(x => x.id === +e.dataset.t); if (c && activosDe(c.dep)[0] === c) e.textContent = c.t > 0 ? 'quedan ' + tiempo(c.t) : '⏰ tarde'; });
+  document.querySelectorAll('[data-exp]').forEach(e => { const o = S.ofertas.find(x => x.id === +e.dataset.exp); if (o) e.textContent = Math.ceil(o.exp) + 's'; });
+  document.querySelectorAll('[data-dia]').forEach(e => e.textContent = tiempo(DIA - S.diaT)); document.querySelectorAll('[data-diab]').forEach(e => e.style.width = S.diaT / DIA * 100 + '%');
+  document.querySelectorAll('[data-cobrar]').forEach(b => { const m = mision(+b.dataset.cobrar); b.disabled = m.v < m.meta; });
+  const sig = PISOS.findIndex((x, k) => !abierto(k));
+  if (sig >= 0 && $('proxB')) $('proxB').style.width = Math.min(100, S.total / PISOS[sig].abre * 100) + '%';
+  if ($('cerrB')) $('cerrB').style.width = Math.min(100, S.total / PISOS[S.piso].abre * 100) + '%';
+  if (tab === 'mer' && S.mk && actualizar.mk !== S.mk.ATUN.h.length + '|' + S.mk.ATUN.p){ actualizar.mk = S.mk.ATUN.h.length + '|' + S.mk.ATUN.p;
+    Object.keys(ACTIVOS).forEach(k => { const c = cambio(k), col = c >= 0 ? '#2f9a4d' : '#d04a5e'; const e1 = document.querySelector(`[data-mkp="${k}"]`); if (e1) e1.textContent = S.mk[k].p.toFixed(2).replace('.', ',');
+      const e2 = document.querySelector(`[data-mkc="${k}"]`); if (e2){ e2.textContent = `${c >= 0 ? '+' : ''}${c.toFixed(1).replace('.', ',')}%`; e2.style.color = c >= 0 ? 'var(--verde2)' : '#d04a5e'; }
+      const e3 = document.querySelector(`[data-mks="${k}"]`); if (e3) e3.innerHTML = lineaSvg(S.mk[k].h.slice(-40), 64, 26, col);
+      const e4 = document.querySelector(`[data-mkg2="${k}"]`); if (e4) e4.innerHTML = lineaSvg(S.mk[k].h, 300, 40, col).replace('width="300"', 'width="100%" preserveAspectRatio="none"');
+      const e5 = document.querySelector(`[data-mkg="${k}"]`); if (e5 && S.pos[k]){ const g = gananciaPos(k, S.pos[k]); e5.textContent = `${g >= 0 ? 'Ganas +' : 'Pierdes −'}${fmt(Math.abs(g))} $BCT`; e5.style.color = g >= 0 ? 'var(--verde2)' : '#d04a5e'; } });
+    if (S.mk[S.mkSel].pron !== actualizar.pron){ actualizar.pron = S.mk[S.mkSel].pron; pintarVista(); } }
+  const pin = (id, t) => { $(id).style.display = t ? '' : 'none'; $(id).textContent = t; };
+  pin('pinCon', S.ofertas.length || ''); pin('pinMer', Object.keys(S.pos).length || ''); pin('pinFin', S.deuda > 0 || S.pend || S.imp ? '!' : ''); pin('pinEmp', listas() || (S.total >= 1e6 && accionesPosibles() > 0 ? '!' : ''));
+}
+function avisar(t){ const a = $('aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('ver'), 3000); }
+function capa(h){ $('capaC').innerHTML = h; $('capa').style.display = 'grid'; }
+function ajustarPanel(){ const h = innerHeight; if (innerWidth > innerHeight * 1.25){ medir && G && (G.cw = -1); return; } $('vista').style.setProperty('--alto', Math.max(170, Math.min(206, h * 0.26)) + 'px'); }
+
+// monedas que vuelan al saldo
+const FX = $('fx'), FC = FX.getContext('2d');
+function moneda(x, y){ if (vuelan.length < 30) vuelan.push({ x, y, t:0 }); }
+function pintarFx(dt){
+  const d = Math.min(2.5, devicePixelRatio || 1);
+  if (FX.width !== Math.round(innerWidth * d) || FX.height !== Math.round(innerHeight * d)){ FX.width = Math.round(innerWidth * d); FX.height = Math.round(innerHeight * d); }
+  FC.setTransform(d, 0, 0, d, 0, 0); FC.clearRect(0, 0, innerWidth, innerHeight);
+  const r = document.querySelector('#cab .mon').getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+  vuelan = vuelan.filter(v => { v.t += dt; const k = Math.min(1, v.t / 0.7), e = k * k * (3 - 2 * k), x = v.x + (tx - v.x) * e, y = v.y + (ty - v.y) * e - Math.sin(k * Math.PI) * 50, s = 22 - k * 8; if (IMG.mon.naturalWidth) FC.drawImage(IMG.mon, x - s / 2, y - s / 2, s, s); return k < 1; });
+  chispas = chispas.filter(c => { c.v -= dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 600 * dt; FC.globalAlpha = Math.max(0, c.v); FC.fillStyle = ['#ff8a3d', '#4fbf6a', '#f2c14e', '#5aa6c8'][Math.abs(Math.floor(c.x)) % 4]; FC.fillRect(c.x, c.y, 6, 4); FC.globalAlpha = 1; return c.v > 0; });
+}
+function fiesta(n, x = innerWidth / 2, y = innerHeight * 0.4){ for (let k = 0; k < n; k++) chispas.push({ x, y, vx:(Math.random() - 0.5) * 420, vy:-Math.random() * 420, v:1.2 }); }
+
+// ---------- toques ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.piso !== undefined){ S.piso = +d.piso; if (abierto(S.piso)) S.vistos = Math.max(S.vistos, S.piso + 1); armarGatos(); pintarPiso(); }
+  else if (d.tab){ tab = d.tab; pintarVista(); }
+  else if (d.cuanto){ S.cuanto = d.cuanto === 'max' ? 'max' : +d.cuanto; pintarVista(); }
+  else if (d.comprar){ const m = M[d.comprar], k = cuantos(m), c = costeDe(m, k), antes = hitos(nv(m.id));
+    if (k && S.bct >= c){ S.bct -= c; S.hoy.out += c; S.nv[m.id] += k; if ((m.emp || m.id === 'solar') && hitos(nv(m.id)) > antes){ avisar(`⭐ ${m.n}: ¡ahora rinden x2!`); fiesta(40); }
+      if (m.emp) avisar(`🤝 Contrataste ${k} ${k > 1 ? 'gatos' : 'gato'} más. Cada uno cobra ${fmt(salarioDe(depDeEmp(m.id)))} $BCT por día`);
+      if (m.id === 'secre') avisar('📞 La secretaria ya firma los contratos por ti');
+      if (m.id === 'mueble'){ avisar('🪑 ¡Por fin un escritorio de verdad! Ya puedes contratar a tu primer trader'); fiesta(40); }
+      if (m.id === 'amp'){ avisar(`📐 ¡Oficina más grande! Ahora caben ${capOfi() >= 1e9 ? 'todos los' : capOfi()} traders`); fiesta(80); }
+      armarGatos(); const r = b.getBoundingClientRect(); fiesta(8, r.left + r.width / 2, r.top); pintarVista(); } }
+  else if (d.aceptar){ if (aceptar(+d.aceptar)) pintarVista(); }
+  else if (d.rechazar){ S.ofertas = S.ofertas.filter(o => o.id !== +d.rechazar); pintarVista(); }
+  else if (d.auto){ S.autoAcepta = !S.autoAcepta; pintarVista(); }
+  else if (d.deuda){ pagarDeuda(); pintarVista(); }
+  else if (d.nomina){ abrirPago(); }
+  else if (d.pago){ pagar(d.pago); }
+  else if (d.gato){ accionGato(d.gato); }
+  else if (d.horario){ S.horario = d.horario; avisar(`🕘 Horario: ${HORARIOS[S.horario].n}`); pintarVista(); }
+  else if (d.pausas){ S.pausas = d.pausas; avisar(`☕ Pausas: ${PAUSAS[S.pausas].n}`); pintarVista(); }
+  else if (d.mkSel){ S.mkSel = d.mkSel; pintarVista(); }
+  else if (d.mkPct){ S.mkPct = +d.mkPct; pintarVista(); }
+  else if (d.mkOp){ abrirPos(S.mkSel, +d.mkOp); }
+  else if (d.mkCerrar){ cerrarPos(d.mkCerrar); }
+  else if (d.marketing){ S.marketing = d.marketing; avisar(`📣 Publicidad: ${MARKETING[S.marketing].n}`); pintarVista(); }
+  else if (d.seguro){ S.seguro = !S.seguro; avisar(S.seguro ? '🛡️ Contrataste el seguro de empresa' : '🛡️ Quitaste el seguro'); pintarVista(); }
+  else if (d.curso){ darCurso(d.curso); }
+  else if (d.bono){ const c = +d.bono; if (S.bct >= c){ S.bct -= c; S.hoy.out += c; S.animo += 0.15; fiesta(70); avisar('🎁 ¡Bono para todos! Están felices'); pintarVista(); } }
+  else if (d.prestamo){ pedirPrestamo(); pintarVista(); }
+  else if (d.impuesto){ pagarImpuestos(false); pintarVista(); }
+  else if (d.decidir !== undefined) decidir(+d.decidir);
+  else if (b.id === 'bJefe'){ if (S.pend) abrirPago(); else if (S.imp) pagarImpuestos(false); else if (S.evento) abrirEvento(); else if (b.dataset.ir){ tab = b.dataset.ir; pintarVista(); } }
+  else if (d.cobrar){ const k = +d.cobrar, m = mision(k); if (!S.mh.includes(k) && m.v >= m.meta){ ganar(m.prem); S.mh.push(k); avisar(`✅ Meta cumplida: +${fmt(m.prem)} $BCT`); fiesta(50); pintarVista(); } }
+  else if (d.bolsa) pedirBolsa();
+  else if (d.irBolsa){ const a = accionesPosibles(); const viejo = S; S = Object.assign(nuevo(), { acc:viejo.acc + a, mh:viejo.mh, st:Object.assign(viejo.st, { bolsa:viejo.st.bolsa + 1 }), cuanto:viejo.cuanto, dia:viejo.dia, mk:viejo.mk, noticias:viejo.noticias, mkSel:viejo.mkSel, mkPct:viejo.mkPct, rep:Math.max(50, viejo.rep) }); iniciarMercado(); nuevaMeta(); $('capa').style.display = 'none'; armarGatos(); pintarPiso(); fiesta(120); avisar(`🔔 ¡Gatos Corp salió a bolsa! Ahora tienes ${S.acc} acciones`); bucle.ab = 1; }
+  else if (b.id === 'bRem') abrirRem();
+  else if (d.remodelar){ const p = S.piso, id = PISOS[p].id, c = costeRem(p); if (S.rem[id] < 3 && S.bct >= c){ S.bct -= c; S.hoy.out += c; S.rem[id]++; $('capa').style.display = 'none'; fiesta(90); avisar(`🎨 ¡${PISOS[p].n} ahora es ${ESTILOS[S.rem[id]]}! ${QUE_REM[id]}`); rejK = ''; pintarVista(); } }
+  else if (d.wallet) abrirWallet();
+  else if (d.conectar) conectar();
+  else if (d.cerrar !== undefined) $('capa').style.display = 'none';
+  save(); actualizar();
+});
+function abrirRem(){
+  const p = S.piso, id = PISOS[p].id, r = S.rem[id];
+  capa(`<div style="font-size:46px">🎨</div><h2>Remodelar ${PISOS[p].n}</h2>
+    <div style="display:grid;gap:5px;text-align:left">${[1, 2, 3].map(k => `<div class="linea" style="${k <= r ? 'background:#e6f6e6' : ''}"><span class="e">${k <= r ? '✅' : k === r + 1 ? '🔨' : '🔒'}</span><div class="t"><b>${ESTILOS[k]}</b><small>${QUE_REM[id]} · ${['alfombra y cuadros', 'paredes y suelo nuevos, plantas, +1 contrato a la vez', 'detalles dorados y letrero'][k - 1]}</small></div></div>`).join('')}</div>
+    ${r < 3 ? `<button class="ok" data-remodelar="1" ${S.bct >= costeRem(p) ? '' : 'disabled'}>Remodelar a ${ESTILOS[r + 1]} · ${fmt(costeRem(p))} $BCT</button>` : '<p><b>¡Este piso ya es de lujo!</b></p>'}
+    <button data-cerrar style="padding:6px;color:var(--tenue)">Cerrar</button>`);
+}
+function pedirBolsa(){ const a = accionesPosibles();
+  capa(`<div style="font-size:50px">🔔</div><h2>Salir a bolsa</h2><p>Vendes la empresa y empiezas de nuevo en el sótano, pero te quedas con <b>${a} acciones</b>.</p><p>Cada acción da <b>+10% a todo</b> para siempre. Las metas cumplidas se guardan.</p><button class="ok" data-ir-bolsa="1">¡Salir a bolsa!</button><button data-cerrar style="padding:6px;color:var(--tenue)">Ahora no</button>`); }
+
+// ---------- wallet (prototipo) ----------
+let cuenta = null;
+function abrirWallet(){
+  capa(`<h2>👛 Wallet</h2>
+    <p>${cuenta ? `Conectada: <b>${cuenta.slice(0, 6)}…${cuenta.slice(-4)}</b>` : 'Conecta tu wallet de Ronin para retirar $BCT cuando esté listo.'}</p>
+    ${cuenta ? '' : '<button class="ok" data-conectar="1">Conectar wallet</button>'}
+    <button class="ok" disabled>Retirar $BCT</button>
+    <p class="nota">Esto es un prototipo. Tu saldo de ${fmt(S.bct)} $BCT se guarda solo en este navegador y todavía no se puede retirar: falta conectar el contrato de $BCT. Nunca te pediremos tu frase secreta ni tu clave privada.</p>
+    <button data-cerrar style="padding:6px;color:var(--tenue)">Cerrar</button>`);
+}
+async function conectar(){
+  const prov = (window.ronin && window.ronin.provider) || window.ethereum;
+  if (!prov){ avisar('Abre el juego dentro del navegador de Ronin Wallet para conectar'); return; }
+  try { const a = await prov.request({ method:'eth_requestAccounts' }); cuenta = a && a[0]; abrirWallet(); } catch (e) { avisar('No se pudo conectar la wallet'); }
+}
+
+// ---------- mientras no estabas ----------
+{
+  const fuera = Math.min(horasFuera() * 3600, (Date.now() - S.last) / 1000);
+  if (fuera > 30 && S.total > 0){
+    let gan = 0, hechos = 0;
+    // los contratos firmados se terminan
+    S.activos.forEach(c => { gan += c.pago; hechos++; }); S.activos = []; S.st.hechos += hechos;
+    // con secretaria la empresa sigue firmando y pagando sola
+    let extra = 0; if (nv('secre') && S.autoAcepta && S.media > 0) extra = S.media * fuera * 0.6;
+    const luz = ventaLuz() * fuera; gan += extra + luz; ganar(gan);
+    capa(`<div style="font-size:54px">😺</div><h2>¡Bienvenido, jefe!</h2><p>Estuviste fuera ${tiempo(fuera)}.</p>
+      <div class="filas" style="text-align:left">${hechos ? `<div class="linea"><span class="e">✅</span><div class="t"><b>${hechos} contratos terminados</b></div></div>` : ''}${extra ? `<div class="linea"><span class="e">📞</span><div class="t"><b>La secretaria siguió firmando</b><small>Ganancia después de salarios</small></div></div>` : ''}${luz ? `<div class="linea"><span class="e">☀️</span><div class="t"><b>La azotea vendió luz</b></div></div>` : ''}</div>
+      <h2><span class="mon"></span> +${fmt(gan)} $BCT</h2>${nv('secre') ? '' : '<p class="nota">Contrata una secretaria en la oficina para que la empresa siga firmando contratos sin ti.</p>'}<button class="ok" data-cerrar>¡A supervisar!</button>`);
+  }
+  else if (!S.total && !S.st.aceptados) capa(`<div style="font-size:54px">💻</div><h2>Gatos Corp</h2><p>Empiezas <b>solo</b>, en un cuarto pequeño con una caja y una laptop. Haz trading, gana tus primeros $BCT y convierte tu cuarto en una gran empresa.</p>
+    <div class="filas" style="text-align:left"><div class="linea"><span class="e">📄</span><div class="t"><b>Firma órdenes de clientes</b><small>Al principio las haces tú. Luego contratas traders</small></div></div><div class="linea"><span class="e">📐</span><div class="t"><b>Crece poco a poco</b><small>Compra un escritorio, amplía la oficina y abre pisos nuevos</small></div></div><div class="linea"><span class="e">📈</span><div class="t"><b>Opera en el Mercado</b><small>Compra si crees que sube, vende si crees que baja</small></div></div><div class="linea"><span class="e">🍳</span><div class="t"><b>Cuida a tu gente</b><small>Comida, descansos y enfermería. Si no, se enferman</small></div></div><div class="linea"><span class="e">💰</span><div class="t"><b>Paga los salarios</b><small>Al final de cada día paga la nómina. Si no alcanza, se enojan</small></div></div><div class="linea"><span class="e">🔔</span><div class="t"><b>Supervisa y decide</b><small>Aumentos, quejas, inspectores, rivales, cumpleaños, horario, publicidad, impuestos…</small></div></div></div>
+    <button class="ok" data-cerrar>¡A dirigir!</button>`);
+}
+
+// ---------- bucle ----------
+let antes = performance.now(), tUi = 0, tSave = 0;
+function bucle(now){
+  requestAnimationFrame(bucle);
+  const dt = Math.max(0, Math.min(0.1, (now - antes) / 1000)); antes = now;
+  if (!$('escena').clientHeight) return;
+  if (!G || G.cw !== $('escena').clientWidth || G.ch !== $('escena').clientHeight) medir();
+  reloj += dt;
+  // la empresa trabaja
+  trabajarContratos(dt); mercado(dt);
+  if (claveGatos() !== armarGatos.k) armarGatos();
+  if (ventaLuz()) ganar(ventaLuz() * dt);
+  if (S.pend){ S.pend.t -= dt; if (nv('gere') && S.pend && S.pend.t < 26 && S.bct >= totalCuentas(S.pend) + S.deuda) pagarNomina(false); else if (S.pend.t <= 0) pagarNomina(false); }
+  if (nv('gere') && S.imp && S.imp.t < 85 && S.bct >= S.imp.c) pagarImpuestos(false);
+  if (nv('gere') && S.evento && S.evento.t < 40 && !['mes', 'inversor', 'candidato'].includes(S.evento.tipo)){ const tx = textoEvento(S.evento), k = tx.op[0][2] && S.bct < tx.op[0][2] ? 1 : (S.evento.tipo === 'auditoria' ? 1 : 0); const t = S.evento.tipo; decidir(k); setTimeout(() => avisar(`🧑‍💼 El gerente decidió por ti (${t})`), 3200); }
+  tNoticia -= dt; if (tNoticia <= 0){ tNoticia = 50 + Math.random() * 50; noticia(); }
+  if (!S.enAlm && almuerzo()){ S.enAlm = true; const g = Math.max(1, gatosTotal() - totalEnf()); S.comidos = abierto(2) ? Math.min(g, Math.floor(comedor())) : g; S.hambre = abierto(2) ? 1 - S.comidos / g : 0.25; S.comidaHoy += abierto(2) ? S.comidos * (S.precioCom || 4) : 0; avisar(abierto(2) ? `🍽️ ¡Hora del almuerzo! Comen ${S.comidos} de ${g} gatos${S.hambre > 0.2 ? ' · faltan cocineros o mesas' : ''}` : '🍽️ Hora del almuerzo: traen comida de casa (abre la cocina para que coman mejor)'); armarGatos(); }
+  if (S.enAlm && !almuerzo()){ S.enAlm = false; armarGatos(); }
+  if (S.imp){ S.imp.t -= dt; if (S.imp.t <= 0) pagarImpuestos(true); }
+  S.diaT += dt; if (S.diaT >= DIA) finDelDia();
+  S.efectos = S.efectos.filter(e => e.fin > Date.now());
+  if (S.evento){ S.evento.t -= dt; if (S.evento.t <= 0){ const t = S.evento.tipo; decidir(t === 'mes' ? 0 : t === 'rival' ? 1 : 1); avisar('⌛ No decidiste a tiempo'); } }
+  else { tEvento -= dt; if (tEvento <= 0) nuevoEvento(); }
+  const ab = PISOS.filter((_, k) => abierto(k)).length;
+  if (ab > (bucle.ab || 0)){ if (bucle.ab){ avisar(`🎉 ¡Nuevo piso: ${PISOS[ab - 1].n}!`); S.piso = ab - 1; S.vistos = ab; armarGatos(); fiesta(50); } bucle.ab = ab; pintarPiso(); }
+  try { moverGatos(dt); dibujar(); } catch (e) { console.error(e); }
+  try { pintarFx(dt); } catch (e) {}
+  tUi += dt; if (tUi > 0.25){ tUi = 0; actualizar(); pintarAscensor.t = (pintarAscensor.t || 0) + 1; if (pintarAscensor.t % 4 === 0){ pintarAscensor(); if (tab === 'con' && (S.ofertas.length + S.activos.length) !== pintarVista.n){ pintarVista.n = S.ofertas.length + S.activos.length; pintarVista(); } if (tab === 'fin' || tab === 'emp') pintarVista(); } }
+  tSave += dt; if (tSave > 5){ tSave = 0; save(); }
+}
+IMG.pj.onload = () => armarGatos();
+if (S.pend && S.pend.sal === undefined) S.pend = Object.assign(cuentas(), { t:S.pend.t || 30 });
+iniciarMercado(); if (!S.meta) nuevaMeta();
+ajustarPanel(); addEventListener('resize', ajustarPanel);
+armarGatos(); pintarPiso();
+requestAnimationFrame(bucle);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else antes = performance.now(); });
+window.gc = { get S(){ return S; }, set S(v){ S = v; }, ev:() => nuevoEvento(), of:() => nuevaOferta() };
+
+}
+</script>
+</body>
+</html>
