@@ -3,7 +3,7 @@
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.piso !== undefined){ S.piso = +d.piso; if (abierto(S.piso)) S.vistos = Math.max(S.vistos, S.piso + 1); armarGatos(); pintarPiso(); }
-  else if (d.tab){ tab = d.tab; pintarVista(); }
+  else if (d.tab){ tab = d.tab; plegar(false); pintarVista(); }
   else if (d.cuanto){ S.cuanto = d.cuanto === 'max' ? 'max' : +d.cuanto; pintarVista(); }
   else if (d.comprar){ const m = M[d.comprar], k = cuantos(m), c = costeDe(m, k), antes = hitos(nv(m.id));
     if (k && S.bct >= c){ S.bct -= c; S.hoy.out += c; S.nv[m.id] += k; if ((m.emp || m.id === 'solar') && hitos(nv(m.id)) > antes){ avisar(`⭐ ${m.n}: ¡ahora rinden x2!`); fiesta(40); }
@@ -32,6 +32,7 @@ document.addEventListener('click', e => {
   else if (d.prestamo){ pedirPrestamo(); pintarVista(); }
   else if (d.impuesto){ pagarImpuestos(false); pintarVista(); }
   else if (d.decidir !== undefined) decidir(+d.decidir);
+  else if (b.id === 'bMenu'){ plegar(!document.body.classList.contains('plegado')); }
   else if (b.id === 'bJefe'){ if (S.pend) abrirPago(); else if (S.imp) pagarImpuestos(false); else if (S.evento) abrirEvento(); else if (b.dataset.ir){ tab = b.dataset.ir; pintarVista(); } }
   else if (d.cobrar){ const k = +d.cobrar, m = mision(k); if (!S.mh.includes(k) && m.v >= m.meta){ ganar(m.prem); S.mh.push(k); avisar(`✅ Meta cumplida: +${fmt(m.prem)} $BCT`); fiesta(50); pintarVista(); } }
   else if (d.bolsa) pedirBolsa();
