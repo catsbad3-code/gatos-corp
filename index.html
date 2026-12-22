@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gatos Corp</title>
-<meta name="claude:search" content="Gatos Corp: juego idle tranquilo donde administras una oficina de gatos en un edificio isométrico que crece piso por piso (sótano, oficina, cafetería, sala de juntas, servidores, oficina ejecutiva y azotea), donde tú eres el jefe: firmas contratos con clientes, pagas la nómina de tus empleados, supervisas lo que pasa y ves trabajar a tus gatos. Produce $BCT.">
+<meta name="claude:search" content="Gatos Corp: juego idle tranquilo donde administras una oficina de gatos en un edificio isométrico que crece piso por piso (sótano, oficina, cafetería, sala de juntas, servidores, oficina ejecutiva y azotea), donde tú eres el jefe: firmas contratos con clientes, pagas la nómina de tus empleados, supervisas lo que pasa y ves trabajar a tus gatos. ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css">
@@ -13,7 +13,7 @@
 <div id="app">
   <div class="tarjeta" id="cab">
     <span class="mon"></span>
-    <div id="saldo"><div id="saldoN">0 <small>$BCT</small></div><div id="porS">0 por segundo</div></div>
+    <div id="saldo"><div id="saldoN">0 <small>monedas</small></div><div id="porS">0 por segundo</div></div>
     <div id="chips"><span class="chip" id="multi">x1,0</span><span class="chip" id="felC">😺 100%</span><span class="chip" id="turbo">⚡ x2</span><span class="chip" id="repC">⭐ 50</span></div>
   </div>
   <div id="escena">
@@ -40,6 +40,7 @@
   </div>
 </div>
 <div class="tarjeta" id="aviso" aria-live="polite"></div>
+<div id="puerta" role="dialog" aria-modal="true"><div class="tarjeta" id="puertaC"></div></div>
 <div id="capa" role="dialog" aria-modal="true"><div class="tarjeta" id="capaC"></div></div>
 <canvas id="fx"></canvas>
 

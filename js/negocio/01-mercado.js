@@ -22,12 +22,12 @@ function abrirPos(a, lado){
   const lib = limiteOp() - enJuego(), c = Math.floor(Math.min(S.bct * S.mkPct, lib));
   if (c < 5) return avisar(lib < 5 ? `📊 Llegaste al límite de ${fmt(limiteOp())}. Contrata traders o compra pantallas` : 'No tienes saldo suficiente');
   S.bct -= c; S.pos[a] = { lado, cost:c, p0:S.mk[a].p, apal:2 };
-  S.st.ops++; avisar(`${lado > 0 ? '🟢 Compraste' : '🔴 Vendiste'} ${ACTIVOS[a].n} con ${fmt(c)} $BCT`); pintarVista();
+  S.st.ops++; avisar(`${lado > 0 ? '🟢 Compraste' : '🔴 Vendiste'} ${ACTIVOS[a].n} con ${fmt(c)} monedas`); pintarVista();
 }
 function cerrarPos(a, solo){
   const x = S.pos[a]; if (!x) return; const g = gananciaPos(a, x), vuelve = Math.max(0, x.cost + g); delete S.pos[a];
   S.bct += vuelve; if (g > 0){ S.total += g; S.hoy.in += g; S.ganImp += g; } else S.hoy.out += -g; S.st.mejorOp = Math.max(S.st.mejorOp, g);
-  avisar(`${solo ? '⛔ Cierre automático: ' : ''}${g >= 0 ? '📈 Ganaste' : '📉 Perdiste'} ${fmt(Math.abs(g))} $BCT con ${ACTIVOS[a].n}`); if (g > 0) fiesta(20); pintarVista();
+  avisar(`${solo ? '⛔ Cierre automático: ' : ''}${g >= 0 ? '📈 Ganaste' : '📉 Perdiste'} ${fmt(Math.abs(g))} monedas con ${ACTIVOS[a].n}`); if (g > 0) fiesta(20); pintarVista();
 }
 function mercado(dt){
   mercado.t = (mercado.t || 0) + dt; if (mercado.t < 1) return; mercado.t -= 1;

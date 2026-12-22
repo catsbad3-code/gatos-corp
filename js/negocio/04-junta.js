@@ -8,7 +8,7 @@ function revisarMeta(){
   if (!S.meta){ nuevaMeta(); return; }
   if (S.dia < S.meta.fin) return;
   const ok = avanceMeta() >= S.meta.obj;
-  if (ok){ const b = Math.round(S.meta.obj * 0.1); S.bct += b; cambiarRep(6); S.animo += 0.05; S.st.metas = (S.st.metas || 0) + 1; setTimeout(() => { avisar(`🏆 ¡Cumpliste la meta de la junta! Bono de ${fmt(b)} $BCT y +6 ⭐`); fiesta(80); }, 4500); }
+  if (ok){ const b = Math.round(S.meta.obj * 0.1); S.bct += b; cambiarRep(6); S.animo += 0.05; S.st.metas = (S.st.metas || 0) + 1; setTimeout(() => { avisar(`🏆 ¡Cumpliste la meta de la junta! Bono de ${fmt(b)} monedas y +6 ⭐`); fiesta(80); }, 4500); }
   else { cambiarRep(-6); setTimeout(() => avisar(`📉 No cumpliste la meta de la junta (${fmt(avanceMeta())} de ${fmt(S.meta.obj)}). −6 ⭐`), 4500); }
   S.meta = null; nuevaMeta(); if (!ok) S.meta.obj = Math.round(S.meta.obj * 0.85);
 }

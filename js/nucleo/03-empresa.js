@@ -49,12 +49,14 @@ const abierto = p => S.pisos.includes(PISOS[p].id);
 const previoDe = p => p >= 2 ? p - 1 : 1;
 const listo = p => !abierto(p) && S.total >= PISOS[p].abre && abierto(previoDe(p));
 function comprarPiso(p){
-  if (!listo(p) || S.bct < PISOS[p].precio) return; S.bct -= PISOS[p].precio; S.hoy.out += PISOS[p].precio;
+  if (!listo(p)) return; if (PAGO.activo) return pagarItem(itemPiso(p), PISOS[p].n);
+  if (S.bct < PISOS[p].precio) return; S.bct -= PISOS[p].precio; S.hoy.out += PISOS[p].precio;
   S.pisos.push(PISOS[p].id); S.piso = p; avisar(`🎉 ¡Compraste ${PISOS[p].n}!`); fiesta(80); armarGatos(); pintarPiso();
 }
 const depAbierto = d => abierto(DEP[d].p) && (nv(DEP[d].emp) > 0 || d === 'ofi');
 const capacidad = d => 2 + Math.floor(S.rem[PISOS[DEP[d].p].id] / 2);
 function costeDe(m, k){ const n = nv(m.id); let t = 0; for (let q = 0; q < k; q++) t += Math.ceil(m.c0 * m.r ** (n + q)); return t; }
-function cuantos(m){ let tope = m.max ? m.max - nv(m.id) : 1e9; if (m.id === 'escr') tope = Math.min(tope, capOfi() - nv('escr')); if (m.id === 'amp' && !nv('mueble')) tope = 0; if (tope <= 0) return 0; if (S.cuanto !== 'max') return Math.min(S.cuanto, tope); let k = 0; while (k < tope && costeDe(m, k + 1) <= S.bct) k++; return Math.max(1, k); }
+const pagaBct = m => PAGO.activo && m.id === 'amp';   // ampliar la oficina se paga con BCT
+function cuantos(m){ if (pagaBct(m)) return nv('mueble') && nv('amp') < 3 ? 1 : 0; let tope = m.max ? m.max - nv(m.id) : 1e9; if (m.id === 'escr') tope = Math.min(tope, capOfi() - nv('escr')); if (m.id === 'amp' && !nv('mueble')) tope = 0; if (tope <= 0) return 0; if (S.cuanto !== 'max') return Math.min(S.cuanto, tope); let k = 0; while (k < tope && costeDe(m, k + 1) <= S.bct) k++; return Math.max(1, k); }
 function ganar(v){ S.bct += v; S.total += v; S.st.ganado += v; S.hoy.in += v; }
 const accionesPosibles = () => Math.floor(4 * Math.sqrt(S.total / 1e6));
