@@ -1,7 +1,15 @@
 // Gatos Corp · Lienzo y proyección isométrica
 // ---------- dibujo isométrico ----------
 const C = $('lienzo'), XM = C.getContext('2d'); let X = XM;
-const IMG = { pj:new Image(), mon:new Image() }; IMG.pj.src = 'img/gatos.webp?v=2'; IMG.mon.src = 'img/moneda.png';
+const IMG = { pj:new Image(), mon:new Image() }; IMG.mon.src = 'img/moneda.png';
+// los gatos: si el navegador entrega una imagen vieja (otro tamaño) o falla la conexión, se pide otra vez sin usar lo guardado
+const HOJA = [3168, 2432];   // tamaño de img/gatos.webp; si se cambia la imagen, cambiar también aquí
+const hojaLista = () => IMG.pj.naturalWidth === HOJA[0] && IMG.pj.naturalHeight === HOJA[1];
+function cargarGatos(n = 0){
+  const otra = () => setTimeout(() => cargarGatos(n + 1), Math.min(15000, 300 * 2 ** n));
+  IMG.pj.onerror = otra; IMG.pj.onload = () => { if (!hojaLista()) return otra(); armarGatos(); pintarVista(); };   // también los retratos de las tarjetas
+  IMG.pj.src = 'img/gatos.webp?v=3' + (n ? '&t=' + Date.now() : '');
+}
 const NREF = 11, KR = NREF / 8, LINEA = '#5a3d2b';
 let N = NREF, K = KR;   // tamaño de la sala que se ve (la oficina crece al ampliarla)
 const TAM_OFI = [7, 8, 9, 11];

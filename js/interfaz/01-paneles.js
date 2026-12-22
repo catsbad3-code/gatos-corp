@@ -5,7 +5,7 @@ function pintarAscensor(){
   const evP = S.evento ? DEP[S.evento.dep].p : -1;
   $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${icono(abierto(k) ? IM_PISO[PISOS[k].id] : 'candado')}</button>`).join('');
 }
-function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, spX(c, 0) + 26, spY(c), 211, 274, 0, 0, 80, 104); }
+function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; if (!hojaLista()) return; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, spX(c, 0) + 26, spY(c), 211, 274, 0, 0, 80, 104); }
 const caraMej = m => m.id === 'ropa' ? ropaJefe(Math.min(2, nv('ropa') + 1)) : m.id === 'escr' && !nv('ropa') ? GATO.naranjaRoto : m.pj;
 function txtMej(m){
   if (m.id === 'arreglo') return nv('arreglo') < 6 ? `${ARREGLOS[nv('arreglo')]} · trading +5%` : 'La casa quedó como nueva';

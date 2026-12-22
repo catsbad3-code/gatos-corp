@@ -8,7 +8,7 @@ const SP = { an:264, al:304, x:132, y:272, alto:268 };   // tamaño de cada casi
 const spX = (c, pose) => (pose + 6 * (c >> 3)) * SP.an, spY = c => (c & 7) * SP.al;
 const ropaJefe = n => [GATO.jefeRoto, GATO.jefeUsado, GATO.jefe][n];
 function pintarGato(c, pose, i, j, flip, z = 0, paso = 0){
-  if (!IMG.pj.naturalWidth) return;
+  if (!hojaLista()) return;
   const [x, y] = P(i, j, z), s = G.tw * (c === GATO.alumno ? 1.08 : 1.3) / SP.alto, sentado = pose === POSE.frenteSienta || pose === POSE.espaldaSienta;
   if (!sentado){ X.fillStyle = '#00000026'; X.beginPath(); X.ellipse(x, y, G.tw * 0.28, G.tw * 0.1, 0, 0, 7); X.fill(); }
   X.save(); X.translate(x, y - Math.abs(paso) * G.tw * 0.04); X.rotate(paso * 0.05); if (flip) X.scale(-1, 1);
