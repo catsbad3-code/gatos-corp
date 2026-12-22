@@ -44,7 +44,14 @@ const cuentas = () => ({ sal:nomina(), alq:alquiler(), pub:MARKETING[S.marketing
 const totalCuentas = c => c.sal + c.alq + c.pub + c.pre + (c.com || 0) + (c.seg || 0) + (c.soc || 0);
 const DIA = 120;  // segundos que dura un día de trabajo
 const horasFuera = () => 2 + nv('antena');
-const abierto = p => S.total >= PISOS[p].abre;
+// un piso está abierto si lo compraste; se puede comprar cuando la empresa ganó lo suficiente y el de abajo ya es tuyo
+const abierto = p => S.pisos.includes(PISOS[p].id);
+const previoDe = p => p >= 2 ? p - 1 : 1;
+const listo = p => !abierto(p) && S.total >= PISOS[p].abre && abierto(previoDe(p));
+function comprarPiso(p){
+  if (!listo(p) || S.bct < PISOS[p].precio) return; S.bct -= PISOS[p].precio; S.hoy.out += PISOS[p].precio;
+  S.pisos.push(PISOS[p].id); S.piso = p; avisar(`🎉 ¡Compraste ${PISOS[p].n}!`); fiesta(80); armarGatos(); pintarPiso();
+}
 const depAbierto = d => abierto(DEP[d].p) && (nv(DEP[d].emp) > 0 || d === 'ofi');
 const capacidad = d => 2 + Math.floor(S.rem[PISOS[DEP[d].p].id] / 2);
 function costeDe(m, k){ const n = nv(m.id); let t = 0; for (let q = 0; q < k; q++) t += Math.ceil(m.c0 * m.r ** (n + q)); return t; }

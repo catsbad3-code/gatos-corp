@@ -22,11 +22,12 @@ function bucle(now){
   S.efectos = S.efectos.filter(e => e.fin > Date.now());
   if (S.evento){ S.evento.t -= dt; if (S.evento.t <= 0){ const t = S.evento.tipo; decidir(t === 'mes' ? 0 : t === 'rival' ? 1 : 1); avisar('⌛ No decidiste a tiempo'); } }
   else { tEvento -= dt; if (tEvento <= 0) nuevoEvento(); }
-  const ab = PISOS.filter((_, k) => abierto(k)).length;
-  if (ab > (bucle.ab || 0)){ if (bucle.ab){ avisar(`🎉 ¡Nuevo piso: ${PISOS[ab - 1].n}!`); S.piso = ab - 1; S.vistos = ab; armarGatos(); fiesta(50); } bucle.ab = ab; pintarPiso(); }
+  const ab = PISOS.filter((_, k) => abierto(k)).length, li = PISOS.filter((_, k) => listo(k)).length;
+  if (ab !== bucle.ab){ bucle.ab = ab; pintarPiso(); }
+  if (li > (bucle.li ?? li)){ const k = PISOS.findIndex((_, i) => listo(i) && !(bucle.avis || []).includes(i)); if (k >= 0){ bucle.avis = (bucle.avis || []).concat(k); avisar(`🔓 Ya puedes comprar ${PISOS[k].n} por ${fmt(PISOS[k].precio)} $BCT`); pintarAscensor(); } } bucle.li = li;
   try { moverGatos(dt); dibujar(); } catch (e) { console.error(e); }
   try { pintarFx(dt); } catch (e) {}
-  tUi += dt; if (tUi > 0.25){ tUi = 0; actualizar(); pintarAscensor.t = (pintarAscensor.t || 0) + 1; if (pintarAscensor.t % 4 === 0){ pintarAscensor(); if (tab === 'con' && (S.ofertas.length + S.activos.length) !== pintarVista.n){ pintarVista.n = S.ofertas.length + S.activos.length; pintarVista(); } if (tab === 'fin' || tab === 'emp') pintarVista(); } }
+  tUi += dt; if (tUi > 0.25){ tUi = 0; actualizar(); tutorial(); pintarAscensor.t = (pintarAscensor.t || 0) + 1; if (pintarAscensor.t % 4 === 0){ pintarAscensor(); if (tab === 'con' && (S.ofertas.length + S.activos.length) !== pintarVista.n){ pintarVista.n = S.ofertas.length + S.activos.length; pintarVista(); } if (tab === 'fin' || tab === 'emp') pintarVista(); } }
   tSave += dt; if (tSave > 5){ tSave = 0; save(); }
 }
 cargarGatos();
