@@ -4,19 +4,21 @@ const C = $('lienzo'), XM = C.getContext('2d'); let X = XM;
 const IMG = { pj:new Image(), mon:new Image() }; IMG.pj.src = 'img/gatos.webp'; IMG.mon.src = 'img/moneda.png';
 const NREF = 11, KR = NREF / 8, LINEA = '#5a3d2b';
 let N = NREF, K = KR;   // tamaño de la sala que se ve (la oficina crece al ampliarla)
-const TAM_OFI = [4, 6, 8, 11];
+const TAM_OFI = [7, 8, 9, 11];
 const tamPiso = p => PISOS[p].id === 'oficina' ? TAM_OFI[Math.min(3, nv('amp'))] : NREF;
 function fijarN(){ const n = tamPiso(S.piso); if (n === N && (!G || G.nK === n)) return; N = n; K = N / 8; NC = N * RES; rejilla = new Uint8Array(NC * NC); rejK = ''; fondo = null; if (G){ G.nK = n; encuadre(); } }
-// la cámara encuadra la sala que se ve, con un poco de margen: el cuarto pequeño se ve grande
+// la cámara encuadra la sala que se ve, a todo lo ancho
 function encuadre(){
-  const W = G.W - 46, H = G.H, nf = Math.min(NREF, N + 3);
+  const W = G.W - 46, H = G.H, nf = Math.min(NREF, N + 0.3);
   const tw = Math.min((W * 0.94) / nf, (H - 80) / (nf / 2 + 0.55 * 3.4), 100);
   const V = tw * 0.55, alto = N * tw / 2 + V * 3.6;
   Object.assign(G, { tw, V, hw:tw / 2, hh:tw / 4, cx:W / 2 + 2, oy:Math.max(30, (H - 66 - alto) / 2 + 16) + V * 2.0 });
+  G.oy = Math.max(G.oy, Math.min(122 + V * 2.6, H - 64 - N * tw / 2 - V * 1.6));   // si hay sitio, baja para que los carteles de arriba no lo tapen
   fondo = null; rejK = '';
 }
 const Q = (i, j, z = 0) => P(i * K, j * K, z);
 let G = null;
+if (document.fonts) document.fonts.load('700 16px Fredoka').then(() => { fondoK = ''; }).catch(() => {});   // el letrero se vuelve a pintar cuando llega la letra del juego
 function medir(){
   const r = $('escena').getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1);
   C.width = Math.round(r.width * d); C.height = Math.round(r.height * d);

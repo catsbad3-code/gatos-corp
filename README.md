@@ -1,6 +1,6 @@
 # 🐱 Gatos Corp
 
-Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en un cuarto pequeño con una caja y una laptop, y vas creciendo hasta tener un edificio de 9 pisos.
+Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en una casa en ruinas, con la ropa rota, una caja y una laptop, y vas creciendo hasta tener un edificio de 9 pisos.
 
 ## Qué tiene
 
@@ -44,6 +44,7 @@ Los scripts se cargan **en el orden de `index.html`** (el número de cada archiv
 | Asuntos y decisiones del jefe | `js/negocio/05-eventos.js` |
 | Día de pago, almuerzo, enfermos | `js/negocio/03-nomina.js` y `06-animo.js` |
 | Escuela y clases para principiantes | `js/negocio/07-escuela.js` |
+| La casa en ruinas y sus trastos | `js/dibujo/08-trastos.js` |
 | Pestañas y textos de la pantalla | `js/interfaz/01-paneles.js` |
 
 ## Probarlo en tu computadora

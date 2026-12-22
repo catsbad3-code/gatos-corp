@@ -25,11 +25,11 @@ const ESTILO2 = {
 };
 const limpieza = () => (nv('escoba') + nvEff('limp') + 2 * nv('trapo')) * 2 ** S.rem.sotano;
 let fondo = null, fondoK = '';
-function claveFondo(p, cerrado){ const id = PISOS[p].id; return [p, N, cerrado, S.rem[id], G.W, G.H, id === 'sotano' ? Math.min(N * N, nv('limp') * 8) + '|' + Math.min(25, limpieza()) : '', id === 'juntas' ? Math.min(1, nv('proy')) : '', id === 'server' ? Math.min(3, nv('frio')) : '', id === 'ejec' ? Math.min(2, Math.floor(nv('trofeo') / 3)) : ''].join('|'); }
+function claveFondo(p, cerrado){ const id = PISOS[p].id; return [p, N, cerrado, S.rem[id], id === 'oficina' ? nv('arreglo') + '|' + nv('amp') : '', G.W, G.H, id === 'sotano' ? Math.min(N * N, nv('limp') * 8) + '|' + Math.min(25, limpieza()) : '', id === 'juntas' ? Math.min(1, nv('proy')) : '', id === 'server' ? Math.min(3, nv('frio')) : '', id === 'ejec' ? Math.min(2, Math.floor(nv('trofeo') / 3)) : ''].join('|'); }
 function hornear(p, cerrado){
   fondo = document.createElement('canvas'); fondo.width = C.width; fondo.height = C.height;
   const c = fondo.getContext('2d'); c.setTransform(G.d, 0, 0, G.d, 0, 0); X = c;
-  const { W, H, V } = G, id = PISOS[p].id, rem = S.rem[id], E = rem >= 2 ? Object.assign({}, ESTILO[id], ESTILO2[id], { tablas:ESTILO[id].tablas && id !== 'sotano' }) : ESTILO[id];
+  const { W, H, V } = G, id = PISOS[p].id, rem = S.rem[id], casa = id === 'oficina' ? nivelCasa() : 6, E = casa < 5 ? Object.assign({}, ESTILO.oficina, casa < 4 ? { paredI:'#b3a387', paredD:'#c4b596' } : {}, { suelo:['#96795a', '#a38563'], borde:'#6e553c', tablas:true }) : rem >= 2 ? Object.assign({}, ESTILO[id], ESTILO2[id], { tablas:ESTILO[id].tablas && id !== 'sotano' }) : ESTILO[id];
   const cielo = c.createLinearGradient(0, 0, 0, H); cielo.addColorStop(0, '#bfe0f0'); cielo.addColorStop(1, '#e8f4f8'); c.fillStyle = cielo; c.fillRect(0, 0, W, H);
   let sem = 11 + p; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 9; k++){ const w = W * (0.12 + rnd() * 0.12), x = rnd() * W - w / 2, h = H * (0.25 + rnd() * 0.35), y = H * 0.62 - h;
@@ -39,9 +39,14 @@ function hornear(p, cerrado){
   const T = V * 0.28, F = V * 1.3;
   poli([P(0, N, -T - F), P(N, N, -T - F), P(N, N, -T), P(0, N, -T)], p === 0 ? '#bdb2a3' : '#e9dcc9');
   poli([P(N, 0, -T - F), P(N, N, -T - F), P(N, N, -T), P(N, 0, -T)], p === 0 ? '#cfc4b5' : '#f3e8d7');
-  if (p > 0) for (let k = 0; k < Math.floor((N - 0.6) / 1.9); k++){ const a = 0.6 + k * 1.9; poli([P(a, N, -T - F * 0.8), P(a + 1.2, N, -T - F * 0.8), P(a + 1.2, N, -T - F * 0.25), P(a, N, -T - F * 0.25)], '#a9d3e6'); poli([P(N, a, -T - F * 0.8), P(N, a + 1.2, -T - F * 0.8), P(N, a + 1.2, -T - F * 0.25), P(N, a, -T - F * 0.25)], '#b9dcec'); }
+  if (p > 0) for (let k = 0; k < Math.floor((N - 0.6) / 1.9); k++){ const a = 0.6 + k * 1.9; if (p !== 1 || a > 0.6 + letreroAncho()) poli([P(a, N, -T - F * 0.8), P(a + 1.2, N, -T - F * 0.8), P(a + 1.2, N, -T - F * 0.25), P(a, N, -T - F * 0.25)], '#a9d3e6'); poli([P(N, a, -T - F * 0.8), P(N, a + 1.2, -T - F * 0.8), P(N, a + 1.2, -T - F * 0.25), P(N, a, -T - F * 0.25)], '#b9dcec'); }
   else poli([P(N, 5.6, -T - F), P(N, 7.2, -T - F), P(N, 7.2, -T - F * 0.25), P(N, 5.6, -T - F * 0.25)], '#8a8f96');
-  if (p === 1){ const [x, y] = P(0.5, N, -T - F * 0.2); c.save(); c.translate(x, y); c.transform(1, 0.5, 0, 1, 0, 0); c.fillStyle = '#fffaf0'; c.strokeStyle = LINEA; c.lineWidth = 1.5; c.fillRect(0, 0, G.hw * Math.min(4.2, N - 0.8), F * 0.42); c.strokeRect(0, 0, G.hw * Math.min(4.2, N - 0.8), F * 0.42); c.fillStyle = LINEA; c.font = `700 ${Math.round(F * 0.3)}px Fredoka,sans-serif`; c.textAlign = 'center'; c.fillText('GATOS CORP', G.hw * 2.1, F * 0.32); c.restore(); }
+  if (p === 1){   // letrero: de cartón al principio y de verdad cuando la casa está arreglada
+    const [x, y] = P(0.5, N, -T - F * 0.2), w = G.hw * letreroAncho(), h = F * 0.46, viejo = casa < 6; c.save(); c.translate(x, y); c.transform(1, 0.5, 0, 1, 0, 0); if (viejo) c.rotate(0.03);
+    c.fillStyle = viejo ? '#d2a76c' : '#fffaf0'; c.strokeStyle = LINEA; c.lineWidth = 1.5; c.fillRect(0, 0, w, h); c.strokeRect(0, 0, w, h);
+    if (viejo){ c.fillStyle = '#f3e9c8cc'; [[-4, -3], [w - 10, -3]].forEach(([a, b]) => c.fillRect(a, b, 14, 7)); }
+    c.fillStyle = LINEA; c.textAlign = 'center'; c.textBaseline = 'middle'; let t = Math.round(F * 0.32); do { c.font = `700 ${t}px Fredoka,sans-serif`; } while (c.measureText('GATOS CORP').width > w * 0.84 && --t > 5);
+    c.fillText('GATOS CORP', w / 2, h * 0.54); c.restore(); }
   poli([P(0, N, -T), P(N, N, -T), P(N, N, 0), P(0, N, 0)], E.borde);
   poli([P(N, 0, -T), P(N, N, -T), P(N, N, 0), P(N, 0, 0)], E.borde);
   const WH = V * 2.6;
@@ -65,6 +70,7 @@ function hornear(p, cerrado){
     poli([Q(2.2, 5.6, 1), Q(5.8, 5.6, 1), Q(5.8, 7.6, 1), Q(2.2, 7.6, 1)], col); poli([Q(2.5, 5.85, 1.5), Q(5.5, 5.85, 1.5), Q(5.5, 7.35, 1.5), Q(2.5, 7.35, 1.5)], null);
   }
   if (!cerrado && rem >= 1 && id === 'azotea'){ poli([Q(5.2, 4.6, 1), Q(7.6, 4.6, 1), Q(7.6, 7.0, 1), Q(5.2, 7.0, 1)], '#5ab36a'); }
+  if (!cerrado && id === 'oficina' && casa < 6) ruina(casa, c); else if (!cerrado && !rem && p > 1 && id !== 'azotea') desgaste(c);
   if (!cerrado) decorarParedes(id, c);
   if (!cerrado && rem >= 1 && ESTILO[id].paredI){   // cuadros en las paredes
     [[0.4, 1.0], [7.0, 7.6]].forEach(([a, b], k) => { enParedI(N - 1.6 + k * 0, N - 0.6, V * 1.1, V * 1.9, '#fff8e8'); });
@@ -86,6 +92,50 @@ function cuadro(lado, a, b, z0, z1, tipo){
   if (tipo === 'gato'){ poli([[0.26, 0.2], [0.2, 0.45], [0.24, 0.85], [0.4, 0.68], [0.6, 0.68], [0.76, 0.85], [0.8, 0.45], [0.74, 0.2]].map(q => punto(...q)), '#d8394a'); [[0.38, 0.45], [0.62, 0.45]].forEach(([u, v]) => { const [x, y] = punto(u, v), r = G.V * 0.09; X.fillStyle = '#fff3dc'; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); linea([[u - 0.05, v], [u + 0.05, v]], '#222', 1.2); linea([[u, v - 0.09], [u, v + 0.09]], '#222', 1.2); }); }
   if (tipo === 'pez') poli([[0.16, 0.5], [0.35, 0.72], [0.6, 0.6], [0.82, 0.78], [0.78, 0.5], [0.82, 0.24], [0.6, 0.4], [0.35, 0.28]].map(q => punto(...q)), '#ff9a5a');
 }
+// ---------- la casa en ruinas del principio: se arregla con la mejora «Arreglar» ----------
+const nivelCasa = () => S.rem.oficina >= 2 ? 6 : nv('arreglo');
+const letreroAncho = () => Math.min(4.2, N - 0.8);
+// punto de una pared: t a lo largo (de 0 a 8) y z hacia arriba (de 0 a 2.6)
+const enPared = lado => (t, z) => lado === 'I' ? Q(0, t, G.V * z) : Q(t, 0, G.V * z);
+const raya = (pts, col, g = 1.4) => { X.strokeStyle = col; X.lineWidth = g; X.lineJoin = X.lineCap = 'round'; X.beginPath(); pts.forEach((q, k) => k ? X.lineTo(...q) : X.moveTo(...q)); X.stroke(); };
+function grieta(q, t, z, s = 1){ const col = '#6b563f'; raya([[0, 0], [0.18, -0.2], [0.1, -0.42], [0.34, -0.62], [0.28, -0.85]].map(([a, b]) => q(t + a * s, z + b * s)), col, 1.6); raya([[0.1, -0.42], [-0.12, -0.55]].map(([a, b]) => q(t + a * s, z + b * s)), col, 1.1); raya([[0.18, -0.2], [0.42, -0.26]].map(([a, b]) => q(t + a * s, z + b * s)), col, 1.1); }
+// trozo de pared sin yeso, con los ladrillos a la vista
+function ladrillos(lado, t, z, w, h){
+  const q = enPared(lado), F = [[0, 0.3], [0.12, 0.05], [0.4, 0.12], [0.62, 0], [0.95, 0.18], [1, 0.55], [0.86, 0.8], [0.9, 1], [0.5, 0.9], [0.2, 1], [0.08, 0.7]].map(([a, b]) => q(t + a * w, z + b * h));
+  poli(F, '#c0714c'); X.save(); X.beginPath(); F.forEach((p, k) => k ? X.lineTo(...p) : X.moveTo(...p)); X.closePath(); X.clip();
+  for (let r = 0; r * 0.17 < h; r++){ const y = z + r * 0.17; raya([q(t, y), q(t + w, y)], '#e8cfae', 1.3); for (let a = (r % 2) * 0.2; a < w; a += 0.4) raya([q(t + a, y), q(t + a, y + 0.17)], '#e8cfae', 1.3); }
+  X.restore(); poli(F, null);
+}
+function ruina(n, c){
+  const V = G.V, I = enPared('I'), D = enPared('D');
+  if (n < 5){   // piso: manchas, tablas partidas y huecos
+    [[3.4, 6.3, 0.75], [6.3, 3.0, 0.6], [1.7, 1.4, 0.5]].forEach(([a, b, r]) => { const [x, y] = Q(a, b); c.fillStyle = '#4a331f2e'; c.beginPath(); c.ellipse(x, y, G.tw * r * 0.8, G.tw * r * 0.4, 0, 0, 7); c.fill(); });
+    HUECOS.forEach(([a, b]) => { poli([[0, 0.1], [0.5, 0], [0.7, 0.2], [1.1, 0.12], [1.05, 0.5], [0.75, 0.62], [0.4, 0.5], [0.05, 0.6]].map(([x, y]) => Q(a + x, b + y)), '#3a2819'); poli([Q(a + 0.15, b + 0.2), Q(a + 0.95, b + 0.3), Q(a + 0.95, b + 0.4), Q(a + 0.15, b + 0.32)], '#7a5b3c'); });
+    [[4.6, 6.6], [6.8, 5.8], [2.2, 4.4], [5.3, 1.3]].forEach(([a, b]) => raya([Q(a, b), Q(a + 0.3, b + 0.12), Q(a + 0.5, b), Q(a + 0.9, b + 0.16)], '#5b4229', 1.4));
+  }
+  if (n < 4){   // paredes: humedad, ladrillos, papel despegado y grietas
+    [['I', 1.3, 1.1], ['I', 5.6, 1.3], ['D', 2.6, 1.2], ['D', 6.9, 0.9]].forEach(([l, t, s]) => { const q = enPared(l); poli([q(t, 2.58), q(t + s, 2.58), q(t + s * 0.85, 1.9), q(t + s * 0.6, 2.1), q(t + s * 0.42, 1.45), q(t + s * 0.2, 2.0)], '#8d7a5688', false); });
+    ladrillos('I', 3.3, 0.55, 1.5, 0.95); ladrillos('D', 0.5, 1.25, 1.35, 0.85); ladrillos('D', 7.0, 0.1, 0.9, 0.7);
+    grieta(I, 2.4, 2.3, 1.2); grieta(I, 6.7, 1.7); grieta(D, 3.4, 2.4, 1.3); grieta(D, 2.2, 1.0, 0.8);
+    poli([D(4.0, 2.58), D(4.45, 2.58), D(4.4, 1.7), D(4.15, 1.45), D(4.05, 1.75)], '#d9c9a4'); poli([D(4.05, 1.75), D(4.15, 1.45), D(4.4, 1.7), D(4.2, 1.85)], '#f0e4c4');
+  }
+  if (n < 2) [['I', 5.2], ['D', 1.7]].forEach(([l, t]) => { const q = enPared(l); poli([q(t, 2.68), q(t + 1.0, 2.68), q(t + 0.9, 2.35), q(t + 0.65, 2.42), q(t + 0.45, 2.12), q(t + 0.2, 2.36)], '#cbe5f2'); });   // techo roto
+  [[I, 1], [D, 1]].forEach(([q]) => { for (let k = 1; k < 4; k++) raya([q(0, 2.58 - k * 0.22), q(k * 0.12, 2.58 - k * 0.12), q(k * 0.24, 2.58)], '#ffffffaa', 1); raya([q(0, 2.58), q(0.42, 2.1)], '#ffffffaa', 1); });   // telarañas
+  // tendedero con ropa vieja
+  raya([I(4.9, 2.3), I(6.2, 2.12), I(7.6, 2.3)], LINEA, 1.4);
+  [[5.2, '#8fb0c9'], [6.0, '#d98b7a'], [6.8, '#9aa86a']].forEach(([t, col], k) => { const z = 2.2 - (k === 1 ? 0.07 : 0); poli([I(t, z), I(t + 0.6, z), I(t + 0.72, z - 0.25), I(t + 0.55, z - 0.3), I(t + 0.55, z - 0.72), I(t + 0.38, z - 0.62), I(t + 0.24, z - 0.75), I(t + 0.06, z - 0.66), I(t + 0.06, z - 0.3), I(t - 0.1, z - 0.25)], col); poli([I(t + 0.2, z - 0.35), I(t + 0.4, z - 0.35), I(t + 0.4, z - 0.52), I(t + 0.2, z - 0.52)], '#f2d79a'); });
+}
+// ventana rota: vidrio partido y tablas clavadas
+function ventanaRota(){
+  const D = enPared('D'); poli([D(5.4, 1.95), D(5.9, 1.5), D(5.7, 1.35), D(6.3, 1.1), D(6.05, 1.65), D(6.4, 1.9)], '#5d7482');
+  raya([D(5.9, 1.5), D(5.1, 1.2)], '#fff', 1.2); raya([D(6.05, 1.65), D(6.8, 1.45)], '#fff', 1.2);
+  [[4.6, 1.75, 1.35], [4.65, 1.1, 1.62]].forEach(([a, z0, z1]) => { poli([D(a, z0), D(a, z0 + 0.2), D(7.25, z1 + 0.2), D(7.25, z1)], '#c08a52'); [[a + 0.15, z0 + 0.1], [7.1, z1 + 0.1]].forEach(([t, z]) => { const [x, y] = D(t, z); X.fillStyle = '#5a3d2b'; X.beginPath(); X.arc(x, y, 1.5, 0, 7); X.fill(); }); });
+}
+// los demás pisos también empiezan un poco gastados, hasta la primera remodelación
+function desgaste(c){
+  c.save(); c.globalAlpha = 0.5; grieta(enPared('I'), 7.2, 2.3); grieta(enPared('D'), 0.6, 2.4, 0.9); grieta(enPared('D'), 7.4, 1.0, 0.7);
+  [[2.6, 7.0], [6.4, 6.2], [4.8, 1.6]].forEach(([a, b]) => raya([Q(a, b), Q(a + 0.3, b + 0.14), Q(a + 0.5, b), Q(a + 0.85, b + 0.18)], '#4a331f', 1.3)); c.restore();
+}
 function decorarParedes(id, c){
   const pI = (a, b, z0, z1, col) => enParedI(a * K, b * K, z0, z1, col), pD = (a, b, z0, z1, col) => enParedD(a * K, b * K, z0, z1, col), vD = (a, b) => ventanaD(a * K, b * K);
   const V = G.V, WH = V * 2.6;
@@ -94,7 +144,7 @@ function decorarParedes(id, c){
     if (manchas > 0){ c.globalAlpha = manchas * 0.75; [[1.2, 1.4, 0.9], [4.5, 1.9, 0.7], [6.6, 1.2, 1.1]].forEach(([a, z, s]) => poli([Q(a, 0, WH - V * 0.1), Q(a + s, 0, WH - V * 0.1), Q(a + s * 0.7, 0, WH - V * z), Q(a + s * 0.3, 0, WH - V * (z + 0.4))], '#c7a77c', false)); [[2, 1.6, 0.8], [5.5, 1.2, 1]].forEach(([a, z, s]) => poli([Q(0, a, WH - V * 0.1), Q(0, a + s, WH - V * 0.1), Q(0, a + s * 0.6, WH - V * z), Q(0, a + s * 0.2, WH - V * (z + 0.5))], '#bf9e72', false)); c.globalAlpha = 1; }
     vD(5, 7);
   } else if (id === 'oficina'){
-    if (nv('amp') >= 2){ pI(0.9, 3.5, V * 0.85, V * 2.15, '#2b2f3a'); pI(1.0, 3.4, V * 0.95, V * 2.05, '#141a24'); cuadro('I', 4.2, 5.6, V * 1.0, V * 1.9, 'gato'); } else if (nv('amp') === 1) cuadro('I', 2.5, 5.0, V * 1.0, V * 1.9, 'barras'); vD(4.8, 7);
+    if (nv('amp') >= 2){ pI(0.9, 3.5, V * 0.85, V * 2.15, '#2b2f3a'); pI(1.0, 3.4, V * 0.95, V * 2.05, '#141a24'); cuadro('I', 4.2, 5.6, V * 1.0, V * 1.9, 'gato'); } else if (nivelCasa() >= 6) cuadro('I', 2.6, 4.4, V * 1.0, V * 1.9, nv('amp') ? 'barras' : 'gato'); vD(4.8, 7); if (nivelCasa() < 3) ventanaRota();
   } else if (id === 'escuela'){
     // pizarrón con repisa para las tizas
     pD(1.1, 4.7, V * 0.8, V * 2.25, '#c48a50'); pD(1.22, 4.58, V * 0.92, V * 2.13, '#2f6b55'); pD(1.4, 1.75, V * 0.8, V * 0.86, '#fff'); pD(1.9, 2.15, V * 0.8, V * 0.86, '#f7a08a');
