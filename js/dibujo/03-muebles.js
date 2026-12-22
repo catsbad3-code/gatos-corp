@@ -163,7 +163,7 @@ function mesaCaja(i, j, sentado){
 function cabezaEnCama(c, i, j, z){
   // solo la cabeza, asomando sobre la manta
   if (!IMG.pj.naturalWidth) return; const [x, y] = P(i, j, z), s = G.tw * 1.2 / SP.alto, bob = Math.sin(reloj * 2 + i) * 0.8, al = 158;
-  X.save(); X.translate(x, y + bob); X.scale(-1, 1); X.drawImage(IMG.pj, 0, c * SP.al, 212, al, -SP.x * s, -(al - 14) * s, 212 * s, al * s); X.restore();
+  X.save(); X.translate(x, y + bob); X.scale(-1, 1); X.drawImage(IMG.pj, spX(c, 0), spY(c), 212, al, -SP.x * s, -(al - 14) * s, 212 * s, al * s); X.restore();
 }
 // cama de la enfermería; el gato enfermo se ve tapado con la manta
 function cama(i, j, g){

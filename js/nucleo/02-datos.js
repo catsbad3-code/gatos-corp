@@ -25,7 +25,7 @@ const DEP = {
 const SAL = { limp:12, maestro:70, escr:90, coci:35, enfe:60, cafe:150, gere:400, srv:450, ejec:3200 };
 const NOM_EMP = { gere:'Gerente', maestro:'Maestros', limp:'Limpiadores', escr:'Traders', coci:'Cocineros', enfe:'Enfermeras', cafe:'Analistas', srv:'Racks', ejec:'Gestores' };
 // iconos dibujados (img/iconos.webp, 6 por fila, en este orden)
-const ICONOS = ['equipo', 'ordenes', 'mercado', 'monedas', 'jefe', 'empresa', 'sotano', 'trading', 'escuela', 'cocina', 'enfermeria', 'analisis', 'algoritmos', 'fondos', 'azotea', 'candado', 'escoba', 'trapo', 'mueble', 'amp', 'compu', 'secre', 'mesa', 'sofa', 'cama', 'proy', 'srv', 'frio', 'trofeo', 'solar', 'antena', 'pupitre', 'libros', 'birrete', 'escudo', 'regalo'];
+const ICONOS = ['equipo', 'ordenes', 'mercado', 'monedas', 'jefe', 'empresa', 'sotano', 'trading', 'escuela', 'cocina', 'enfermeria', 'analisis', 'algoritmos', 'fondos', 'azotea', 'candado', 'escoba', 'trapo', 'mueble', 'amp', 'compu', 'secre', 'mesa', 'sofa', 'cama', 'proy', 'srv', 'frio', 'trofeo', 'solar', 'antena', 'pupitre', 'libros', 'birrete', 'arreglo', 'regalo'];
 const icono = n => { const k = ICONOS.indexOf(n); return `<i class="im" style="background-position:${k % 6 * 20}% ${Math.floor(k / 6) * 20}%"></i>`; };
 const IM_PISO = { sotano:'sotano', oficina:'trading', escuela:'escuela', cafe:'cocina', enfer:'enfermeria', juntas:'analisis', server:'algoritmos', ejec:'fondos', azotea:'azotea' };
 const IM_EMP = { gere:'jefe', maestro:'birrete', limp:'sotano', escr:'trading', coci:'cocina', enfe:'enfermeria', cafe:'analisis', srv:'algoritmos', ejec:'fondos' };
@@ -34,6 +34,8 @@ const MEJ = [
   { id:'limp',   p:0, n:'Gatos limpiadores',   c:'Limpiadores',  pj:4,     c0:20,     r:1.13, staff:true, txt:'Edificio limpio = menos enfermos' },
   { id:'escoba', p:0, n:'Escobas nuevas',      c:'Escobas',      ico:'🧹', c0:60,     r:1.6,  txt:'Limpieza +25%' },
   { id:'trapo',  p:0, n:'Cubo y trapeador',    c:'Trapeador',    ico:'🪣', c0:300,    r:1.9,  txt:'Limpieza +25%' },
+  { id:'arreglo',p:1, n:'Arreglar la casa',    c:'Arreglar',     c0:35,     r:1.9,  max:6, txt:'' },
+  { id:'ropa',   p:1, n:'Ropa nueva',          c:'Ropa',         pj:12,    c0:60,     r:12,   max:2, txt:'' },
   { id:'mueble', p:1, n:'Escritorio y silla',  c:'Escritorio',   ico:'🪑', c0:80,     r:1,    max:1, txt:'Adiós a la caja: tú trabajas +20%' },
   { id:'amp',    p:1, n:'Ampliar la oficina',  c:'Ampliar',      ico:'📐', c0:1500,   r:6,    max:3, txt:'Más espacio y más escritorios' },
   { id:'escr',   p:1, n:'Traders',             c:'Traders',      pj:1,     c0:150,    r:1.15, base:3, emp:true },
@@ -58,12 +60,15 @@ const MEJ = [
   { id:'antena', p:8, n:'Antena',              c:'Antena',       ico:'📡', c0:1.5e6,  r:3,    max:6, txt:'+1 h ganando sin estar' },
 ];
 const M = Object.fromEntries(MEJ.map(m => [m.id, m]));
+// lo que se arregla con cada nivel de «Arreglar» y cómo se visten los gatos de la oficina
+const ARREGLOS = ['Sacar la basura', 'Tapar las goteras', 'Arreglar la ventana', 'Pintar las paredes', 'Arreglar el piso', 'Muebles nuevos'];
+const ROPAS = ['Ropa rota', 'Traje usado', 'Traje elegante'];
 const HITOS = [10, 25, 50, 100, 150, 200, 300, 400];
 const nvVacio = () => Object.fromEntries(MEJ.map(m => [m.id, 0]));
 const remVacio = () => ({ sotano:0, oficina:0, escuela:0, cafe:0, enfer:0, juntas:0, server:0, ejec:0, azotea:0 });
 const nuevo = () => ({ rem:remVacio(), bct:25, total:0, nv:nvVacio(), piso:1, vistos:2, acc:0, mh:[],
   st:{ hechos:0, aceptados:0, nominas:0, eventos:0, bolsa:0, ganado:0, mejorDia:0, ops:0, mejorOp:0, sinHambre:0 },
-  ofertas:[], activos:[], dia:1, diaT:0, hoy:{ in:0, out:0 }, ayer:null, deuda:0, impagos:0, aumentos:{ ofi:0, srv:0, eje:0 }, enf:{}, hambre:0, comidos:0, comidaHoy:0, pausas:'normales', pos:{}, mk:null, ver:8, alumnos:[],
+  ofertas:[], activos:[], dia:1, diaT:0, hoy:{ in:0, out:0 }, ayer:null, deuda:0, impagos:0, aumentos:{ ofi:0, srv:0, eje:0 }, enf:{}, hambre:0, comidos:0, comidaHoy:0, pausas:'normales', pos:{}, mk:null, ver:9, alumnos:[],
   animo:0, pend:null, efectos:[], rep:50, horario:'normal', marketing:'nada', prestamo:null, imp:null, ganImp:0, estrellas:{ ofi:0, srv:0, eje:0 }, premio:0, autoAcepta:true, media:0, cuanto:1, last:Date.now() });
 let S = nuevo();
 try {
@@ -74,4 +79,5 @@ try {
 if ((S.ver || 0) < 6){ S.ver = 6; S.mh = []; S.nv.escr = Math.max(2, S.nv.escr || 0); S.enf = S.enf || {}; S.pos = {}; S.ofertas = S.ofertas.filter(o => DEP[o.dep]); S.activos = S.activos.filter(o => DEP[o.dep]); if (S.evento && !DEP[S.evento.dep]) S.evento = null; S.estrellas = Object.assign({ ofi:0, srv:0, eje:0 }, S.estrellas); delete S.estrellas.limp; S.aumentos = Object.assign({ ofi:0, srv:0, eje:0 }, S.aumentos); delete S.aumentos.limp; S.st = Object.assign({ ops:0, mejorOp:0, sinHambre:0 }, S.st); }
 if ((S.ver || 0) < 7){ S.ver = 7; S.nv.amp = 3; S.nv.mueble = 1; }   // partidas viejas ya tienen la oficina grande
 if ((S.ver || 0) < 8){ S.ver = 8; if (S.piso >= PI.escuela) S.piso++; if (S.vistos > PI.escuela) S.vistos++; }   // la escuela se metió entre la oficina y la cocina
+if ((S.ver || 0) < 9){ S.ver = 9; const a = S.nv.amp; S.nv.arreglo = a >= 2 ? 6 : a ? 3 : 0; S.nv.ropa = Math.min(2, a); }   // quien ya creció no vuelve al cuarto en ruinas
 const save = () => { S.last = Date.now(); try { localStorage.setItem('gatoscorp-v3', JSON.stringify(S)); } catch (e) {} };

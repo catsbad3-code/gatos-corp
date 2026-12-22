@@ -29,7 +29,7 @@ function bucle(now){
   tUi += dt; if (tUi > 0.25){ tUi = 0; actualizar(); pintarAscensor.t = (pintarAscensor.t || 0) + 1; if (pintarAscensor.t % 4 === 0){ pintarAscensor(); if (tab === 'con' && (S.ofertas.length + S.activos.length) !== pintarVista.n){ pintarVista.n = S.ofertas.length + S.activos.length; pintarVista(); } if (tab === 'fin' || tab === 'emp') pintarVista(); } }
   tSave += dt; if (tSave > 5){ tSave = 0; save(); }
 }
-IMG.pj.onload = () => armarGatos();
+IMG.pj.onload = () => { armarGatos(); pintarVista(); };   // también los retratos de las tarjetas
 if (S.pend && S.pend.sal === undefined) S.pend = Object.assign(cuentas(), { t:S.pend.t || 30 });
 iniciarMercado(); if (!S.meta) nuevaMeta();
 try { if (localStorage.getItem('gatoscorp-plegado')) plegar(true); } catch (e) {}

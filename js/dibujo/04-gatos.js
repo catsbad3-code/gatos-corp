@@ -1,16 +1,18 @@
 // Gatos Corp · Sprites y lista de gatos de cada piso
 // ---------- gatos ----------
 const gatos = [];
-// img/gatos.webp: una fila por personaje y 6 poses; todas miran a la izquierda y se voltean para la derecha
-const GATO = { jefe:0, naranja:1, gris:2, azul:3, limpia:4, cocina:5, enfermera:6, analista:7, tecnico:8, gestor:9, alumno:10, maestro:11 };
+// img/gatos.webp: 8 filas y dos bloques; cada personaje tiene una fila de 6 poses; todas miran a la izquierda y se voltean para la derecha
+const GATO = { jefe:0, naranja:1, gris:2, azul:3, limpia:4, cocina:5, enfermera:6, analista:7, tecnico:8, gestor:9, alumno:10, maestro:11, jefeRoto:12, jefeUsado:13, naranjaRoto:14, grisRoto:15 };
 const POSE = { frente:0, frenteAnda:1, frenteSienta:2, espalda:3, espaldaAnda:4, espaldaSienta:5 };
 const SP = { an:264, al:304, x:132, y:272, alto:268 };   // tamaño de cada casilla, punto de apoyo y altura del gato
+const spX = (c, pose) => (pose + 6 * (c >> 3)) * SP.an, spY = c => (c & 7) * SP.al;
+const ropaJefe = n => [GATO.jefeRoto, GATO.jefeUsado, GATO.jefe][n];
 function pintarGato(c, pose, i, j, flip, z = 0, paso = 0){
   if (!IMG.pj.naturalWidth) return;
   const [x, y] = P(i, j, z), s = G.tw * (c === GATO.alumno ? 1.08 : 1.3) / SP.alto, sentado = pose === POSE.frenteSienta || pose === POSE.espaldaSienta;
   if (!sentado){ X.fillStyle = '#00000026'; X.beginPath(); X.ellipse(x, y, G.tw * 0.28, G.tw * 0.1, 0, 0, 7); X.fill(); }
   X.save(); X.translate(x, y - Math.abs(paso) * G.tw * 0.04); X.rotate(paso * 0.05); if (flip) X.scale(-1, 1);
-  X.drawImage(IMG.pj, pose * SP.an, c * SP.al, SP.an, SP.al, -SP.x * s, -SP.y * s, SP.an * s, SP.al * s); X.restore();
+  X.drawImage(IMG.pj, spX(c, pose), spY(c), SP.an, SP.al, -SP.x * s, -SP.y * s, SP.an * s, SP.al * s); X.restore();
 }
 function bocadillo(i, j, t, z = 0){
   const [x, y] = P(i, j, z), by = y - G.tw * 1.45; X.font = '700 13px Fredoka,sans-serif'; X.textAlign = 'center';
@@ -19,7 +21,7 @@ function bocadillo(i, j, t, z = 0){
 }
 // cuántos gatos hay y se sientan en cada piso (el resto camina)
 const presentes = id => { const n = nvEff(id); return almuerzo() && abierto(PI.cafe) ? Math.ceil(n * 0.25) : n; };
-const SITIOS_OFI = [[[1.2, 1.1]], [[0.9, 1.3], [3.5, 1.3]], [[1.3, 1.7], [4.5, 1.7], [1.3, 4.1], [4.5, 4.1]], null];
+const SITIOS_OFI = [[[2.5, 2.5]], [[1.7, 2.0], [4.6, 2.0]], [[1.5, 1.8], [5.0, 1.8], [1.5, 5.0], [5.0, 5.0]], null];
 const sitiosOfi = () => SITIOS_OFI[Math.min(3, nv('amp'))] || SITIOS_ESCR;
 const capOfi = () => nv('amp') >= 3 ? 1e9 : sitiosOfi().length * 2 - 1;
 const mesasOfi = () => Math.min(sitiosOfi().length, Math.ceil((1 + nv('escr')) / 2));
@@ -46,7 +48,7 @@ function armarGatos(){
   gatos.length = 0; const id = PISOS[S.piso].id; let lista = [];
   const { jefe, naranja, gris, azul, limpia, cocina, enfermera, analista, tecnico, gestor } = GATO, vari = [naranja, gris, azul, analista, limpia, tecnico, gestor];
   if (id === 'sotano') lista = Array.from({ length:Math.min(8, presentes('limp')) }, (_, k) => ({ c:limpia }));
-  if (id === 'oficina') lista = [{ c:jefe, jefe:true }].concat(Array.from({ length:Math.min(12, presentes('escr')) + (presentes('escr') > 12 ? 2 : 0) }, (_, k) => ({ c:[naranja, gris, azul][k % 3] })));
+  if (id === 'oficina') lista = [{ c:ropaJefe(nv('ropa')), jefe:true }].concat(Array.from({ length:Math.min(12, presentes('escr')) + (presentes('escr') > 12 ? 2 : 0) }, (_, k) => ({ c:nv('ropa') ? [naranja, gris, azul][k % 3] : [GATO.naranjaRoto, GATO.grisRoto][k % 2] })));
   if (id === 'cafe') lista = Array.from({ length:comensales() + relajados() }, (_, k) => ({ c:vari[k % vari.length] })).concat(Array.from({ length:Math.min(3, nvEff('coci')) }, () => ({ c:cocina, cocina:true })));
   if (id === 'enfer') lista = Array.from({ length:enCama() }, (_, k) => ({ c:vari[(k * 5) % vari.length], cama:true })).concat(Array.from({ length:Math.min(3, nvEff('enfe')) }, () => ({ c:enfermera })));
   if (id === 'juntas') lista = Array.from({ length:Math.min(6, presentes('cafe')) }, (_, k) => ({ c:[analista, gris][k % 3 === 2 ? 1 : 0] }));
@@ -59,7 +61,7 @@ function armarGatos(){
     // el mismo gato sigue donde estaba (no se reinicia al contratar o comprar)
     const o = viejos[k];
     if (o && !!o.cama === !!n.cama && !!o.cocina === !!n.cocina && !o.alumno === !n.alumno){
-      Object.assign(n, { c:o.c, i:o.i, j:o.j, ti:o.ti, tj:o.tj, boc:o.boc, bocT:o.bocT });
+      Object.assign(n, { c:id === 'oficina' ? n.c : o.c, i:o.i, j:o.j, ti:o.ti, tj:o.tj, boc:o.boc, bocT:o.bocT });
       if (n.sentado && o.sentado) Object.assign(n, { estado:o.estado, tDesc:o.tDesc, ruta:o.ruta, espera:o.espera, si:o.si, sj:o.sj, z:o.z });
       else if (!n.sentado && !o.sentado) Object.assign(n, { ruta:o.ruta, espera:o.espera });
       else if (n.sentado){ n.estado = 'ir'; n.espera = 0; }
@@ -68,7 +70,7 @@ function armarGatos(){
     gatos.push(n); });
   armarGatos.k = claveGatos(); if (!viejos.length) rejK = '';
 }
-const claveGatos = () => [S.piso, almuerzo(), totalEnf(), S.comidos, S.alumnos.length].join('|');
+const claveGatos = () => [S.piso, almuerzo(), totalEnf(), S.comidos, S.alumnos.length, nv('ropa')].join('|');
 const SITIOS_ESCR = [[1.3, 1.7], [4.5, 1.7], [1.3, 4.1], [4.5, 4.1], [1.3, 6.4], [4.5, 6.4]].map(([a, b]) => [a * KR, b * KR]);
 const SITIOS_EJEC = [[1.3, 1.5], [4.3, 2.9], [1.3, 5.0]].map(([a, b]) => [a * KR, b * KR]);
 const PUPITRES = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [(1.1 + (k % 4) * 1.6) * KR, (3.0 + Math.floor(k / 4) * 2.1) * KR]);

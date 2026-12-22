@@ -41,6 +41,6 @@ const flecha = t => t > 0 ? '📈 Sube' : t < 0 ? '📉 Baja' : '➡️ Quieto';
 function teleBolsa(){
   const h = S.mk.ATUN.h, V = G.V, mn = Math.min(...h), mx = Math.max(...h), r = mx - mn || 1, sube = h[h.length - 1] >= h[0];
   X.strokeStyle = sube ? '#2fd36a' : '#ff6b6b'; X.lineWidth = 1.6; X.beginPath();
-  h.forEach((v, k) => { const [x, y] = Q(0, 1.1 + k / (h.length - 1) * 2.2, V * (1.05 + (v - mn) / r * 0.8)); k ? X.lineTo(x, y) : X.moveTo(x, y); }); X.stroke();
-  const [x, y] = Q(0, 1.25, V * 1.95); X.save(); X.translate(x, y); X.transform(1, 0.5, 0, 1, 0, 0); X.font = `700 ${Math.round(G.tw * 0.16)}px Fredoka,sans-serif`; X.fillStyle = '#fff'; X.textAlign = 'left'; X.fillText(`🐟 ATUN ${S.mk.ATUN.p.toFixed(1)}`, 0, 0); X.restore();
+  h.forEach((v, k) => { const [x, y] = Q(0, 3.3 - k / (h.length - 1) * 2.2, V * (1.05 + (v - mn) / r * 0.8)); k ? X.lineTo(x, y) : X.moveTo(x, y); }); X.stroke();
+  const [x, y] = Q(0, 3.3, V * 1.88); X.save(); X.translate(x, y); X.transform(1, -0.5, 0, 1, 0, 0); X.font = `700 ${Math.round(G.tw * 0.16)}px Fredoka,sans-serif`; X.fillStyle = '#fff'; X.textAlign = 'left'; X.fillText(`🐟 ATUN ${S.mk.ATUN.p.toFixed(1)}`, 0, 0); X.restore();
 }

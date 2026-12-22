@@ -9,6 +9,8 @@ document.addEventListener('click', e => {
     if (k && S.bct >= c){ S.bct -= c; S.hoy.out += c; S.nv[m.id] += k; if ((m.emp || m.id === 'solar') && hitos(nv(m.id)) > antes){ avisar(`⭐ ${m.n}: ¡ahora rinden x2!`); fiesta(40); }
       if (m.emp) avisar(`🤝 Contrataste ${k} ${k > 1 ? 'gatos' : 'gato'} más. Cada uno cobra ${fmt(salarioDe(depDeEmp(m.id)))} $BCT por día`);
       if (m.id === 'secre') avisar('📞 La secretaria ya firma los contratos por ti');
+      if (m.id === 'arreglo'){ avisar(nv('arreglo') >= 6 ? '🏠 ¡La casa quedó como nueva!' : `🔨 Listo: ${ARREGLOS[nv('arreglo') - 1].toLowerCase()}`); fiesta(40); rejK = ''; }
+      if (m.id === 'ropa'){ avisar(`👔 ¡${ROPAS[nv('ropa')]} para todos!`); fiesta(60); }
       if (m.id === 'mueble'){ avisar('🪑 ¡Por fin un escritorio de verdad! Ya puedes contratar a tu primer trader'); fiesta(40); }
       if (m.id === 'amp'){ avisar(`📐 ¡Oficina más grande! Ahora caben ${capOfi() >= 1e9 ? 'todos los' : capOfi()} traders`); fiesta(80); }
       armarGatos(); const r = b.getBoundingClientRect(); fiesta(8, r.left + r.width / 2, r.top); pintarVista(); } }
@@ -48,7 +50,7 @@ document.addEventListener('click', e => {
 function abrirRem(){
   const p = S.piso, id = PISOS[p].id, r = S.rem[id];
   capa(`<div style="font-size:46px">🎨</div><h2>Remodelar ${PISOS[p].n}</h2>
-    <div style="display:grid;gap:5px;text-align:left">${[1, 2, 3].map(k => `<div class="linea" style="${k <= r ? 'background:#e6f6e6' : ''}"><span class="e">${k <= r ? '✅' : k === r + 1 ? '🔨' : '🔒'}</span><div class="t"><b>${ESTILOS[k]}</b><small>${QUE_REM[id]} · ${['alfombra y cuadros', 'paredes y suelo nuevos, plantas, +1 contrato a la vez', 'detalles dorados y letrero'][k - 1]}</small></div></div>`).join('')}</div>
+    <div style="display:grid;gap:5px;text-align:left">${[1, 2, 3].map(k => `<div class="linea" style="${k <= r ? 'background:#e6f6e6' : ''}"><span class="e">${k <= r ? '✅' : k === r + 1 ? '🔨' : '🔒'}</span><div class="t"><b>${ESTILOS[k]}</b><small>${QUE_REM[id]} · ${['sin grietas, alfombra y cuadros', 'paredes y suelo nuevos, plantas, +1 contrato a la vez', 'detalles dorados y letrero'][k - 1]}</small></div></div>`).join('')}</div>
     ${r < 3 ? `<button class="ok" data-remodelar="1" ${S.bct >= costeRem(p) ? '' : 'disabled'}>Remodelar a ${ESTILOS[r + 1]} · ${fmt(costeRem(p))} $BCT</button>` : '<p><b>¡Este piso ya es de lujo!</b></p>'}
     <button data-cerrar style="padding:6px;color:var(--tenue)">Cerrar</button>`);
 }

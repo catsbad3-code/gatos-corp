@@ -19,10 +19,10 @@ function cosasDelPiso(p){
       if (!nv('mueble')){ add(mesaCaja(i, j, sienta(gatos[0], i + 0.45, j + 1.05, 'atras', V * 0.09))); continue; }
       add(escritorio(i, j, sienta(gatos[k * 2], i + 0.75, j + 1.25, 'atras', V * 0.34), false, sienta(gatos[k * 2 + 1], i + 0.75, j - 0.3, 'izq', V * 0.34))); }
     if (a >= 1) add(planta(N - 0.8, N - 0.8));
-    if (a >= 2){ add(estante(0.05, N - 1.8)); add(agua(N - 0.8, 0.3)); }
+    if (a >= 2){ add(estante(0.05, N - 1.8)); if (nivelCasa() >= 1) add(agua(N - 0.8, 0.3)); }
     if (a >= 3){ add(impresora(5.6 * K, 0.3)); if (nv('escr') >= 4) add(planta(0.3, 0.3)); }
     if (nv('secre')) add(recepcion(N - 1.6, N * 0.45));
-    if (a === 0 && !nv('mueble')) add(caja2(N - 1.0, 0.3, 0.6));
+    if (a < 3) trastos(nivelCasa(), a).forEach(add);
   }
   if (id === 'cafe'){
     let s = 0;

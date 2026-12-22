@@ -2,7 +2,7 @@
 // ---------- la lógica de la empresa ----------
 const nv = id => S.nv[id] || 0;
 const hitos = n => HITOS.filter(h => n >= h).length;
-const extra = { limp:() => (1 + 0.25 * nv('escoba')) * (1 + 0.25 * nv('trapo')), escr:() => 1 + 0.25 * nv('compu'), srv:() => 1 + 0.25 * nv('frio'), ejec:() => 1 };
+const extra = { limp:() => (1 + 0.25 * nv('escoba')) * (1 + 0.25 * nv('trapo')), escr:() => (1 + 0.25 * nv('compu')) * (1 + 0.05 * nv('arreglo')) * (1 + 0.1 * nv('ropa')), srv:() => 1 + 0.25 * nv('frio'), ejec:() => 1 };
 const ESTILOS = ['Básico', 'Moderno', 'Elegante', 'De lujo'];
 const COSTE_REM = [800, 6000, 5000, 20000, 40000, 120000, 500000, 2e6, 8e6];
 const costeRem = p => COSTE_REM[p] * [1, 15, 180][S.rem[PISOS[p].id]];

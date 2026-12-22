@@ -5,8 +5,11 @@ function pintarAscensor(){
   const evP = S.evento ? DEP[S.evento.dep].p : -1;
   $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${icono(abierto(k) ? IM_PISO[PISOS[k].id] : 'candado')}</button>`).join('');
 }
-function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, 26, c * SP.al, 211, 274, 0, 0, 80, 104); }
+function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, spX(c, 0) + 26, spY(c), 211, 274, 0, 0, 80, 104); }
+const caraMej = m => m.id === 'ropa' ? ropaJefe(Math.min(2, nv('ropa') + 1)) : m.id === 'escr' && !nv('ropa') ? GATO.naranjaRoto : m.pj;
 function txtMej(m){
+  if (m.id === 'arreglo') return nv('arreglo') < 6 ? `${ARREGLOS[nv('arreglo')]} · trading +5%` : 'La casa quedó como nueva';
+  if (m.id === 'ropa') return nv('ropa') < 2 ? `${ROPAS[nv('ropa') + 1]} · trading +10%` : '¡Todos elegantes!';
   if (m.emp){ const d = depDeEmp(m.id), un = M[m.id].base * 2 ** hitos(nv(m.id)) * extra[m.id]() * remDe(m.id) * multi(); const enf = enfDe(m.id), cab = m.id === 'escr' && capOfi() < 1e9 ? ` · caben ${capOfi()}` : ''; return `+${fmt(un * DEP[d].precio)} $BCT/s · cobra ${fmt(salarioDe(d))}/día${cab}${enf ? ` · 🤒${enf}` : ''}`; }
   if (m.staff){ const enf = enfDe(m.id); return `${m.txt} · ${fmt(salarioEmp(m.id))}/día${enf ? ` · 🤒${enf}` : ''}`; }
   if (m.id === 'solar') return `+${fmt(450 * 2 ** hitos(nv('solar')) * 2 ** S.rem.azotea)} $BCT/s cada uno`;
@@ -21,7 +24,7 @@ function pintarVista(){
     const lista = MEJ.filter(m => m.p === p);
     v.innerHTML = `<div class="titulo"><b>Equipo · ${nombrePiso(p)}</b><div class="cuanto">${[1, 10, 'max'].map(c => `<button data-cuanto="${c}" class="${S.cuanto === c ? 'sel' : ''}">${c === 'max' ? 'Máx' : 'x' + c}</button>`).join('')}</div></div>
       <div class="mejoras" style="--n:${Math.min(3, lista.length)}">${lista.map(m => { const n = nv(m.id), sig = HITOS.find(h => h > n), ant = [0, ...HITOS].filter(h => h <= n).pop();
-        return `<div class="mej"><div class="arriba"><div class="ic">${m.pj !== undefined ? `<canvas data-cara="${m.pj}"></canvas>` : icono(m.id)}</div><span class="nv" data-nv="${m.id}"></span></div><b title="${m.n}">${m.c}</b>
+        return `<div class="mej"><div class="arriba"><div class="ic">${m.pj !== undefined ? `<canvas data-cara="${caraMej(m)}"></canvas>` : icono(m.id)}</div><span class="nv" data-nv="${m.id}"></span></div><b title="${m.n}">${m.c}</b>
         <small data-txt="${m.id}">${txtMej(m)}</small>${m.emp || m.id === 'solar' ? `<div class="hito" title="Al nivel ${sig}: rinden x2"><i style="width:${sig ? (n - ant) / (sig - ant) * 100 : 100}%"></i></div>` : ''}
         <button class="comprar" data-comprar="${m.id}"><span class="mon"></span><span data-precio="${m.id}"></span></button></div>`; }).join('')}</div>${PISOS[p].id === 'escuela' ? vistaEscuela() : ''}`;
     v.querySelectorAll('[data-cara]').forEach(cv => caraCanvas(+cv.dataset.cara, cv));
@@ -156,7 +159,7 @@ function actualizar(){
 function avisar(t){ const a = $('aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('ver'), 3000); }
 function capa(h){ $('capaC').innerHTML = h; $('capa').style.display = 'grid'; }
 // abrir o plegar el menú (se recuerda en este navegador)
-function plegar(v){ document.body.classList.toggle('plegado', v); $('bMenu').textContent = v ? '☰' : '⤢'; $('bMenu').title = v ? 'Abrir el menú' : 'Más espacio para el cuarto'; try { localStorage.setItem('gatoscorp-plegado', v ? '1' : ''); } catch (e) {} ajustarPanel(); if (G) G.cw = -1; }
+function plegar(v){ document.body.classList.toggle('plegado', v); $('bMenu').innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${v ? 'M4 6h16M4 12h16M4 18h16' : 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'}"/></svg>`; $('bMenu').title = v ? 'Abrir el menú' : 'Más espacio para el cuarto'; try { localStorage.setItem('gatoscorp-plegado', v ? '1' : ''); } catch (e) {} ajustarPanel(); if (G) G.cw = -1; }
 function ajustarPanel(){ const h = innerHeight; if (innerWidth > innerHeight * 1.25){ medir && G && (G.cw = -1); return; } $('vista').style.setProperty('--alto', Math.max(170, Math.min(206, h * 0.26)) + 'px'); }
 
 // monedas que vuelan al saldo
