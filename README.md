@@ -1,6 +1,6 @@
 # 🐱 Gatos Corp
 
-Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en un cuarto pequeño con una caja y una laptop, y vas creciendo hasta tener un edificio de 8 pisos.
+Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en un cuarto pequeño con una caja y una laptop, y vas creciendo hasta tener un edificio de 9 pisos.
 
 ## Qué tiene
 
@@ -8,6 +8,7 @@ Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en 
 |---|---|
 | 📈 Órdenes | Los clientes mandan órdenes y tus traders las hacen |
 | 📊 Mercado | Compras o vendes ATUN, OVI y MIAU según las noticias y los analistas |
+| 🎓 Escuela | Matriculas gatos principiantes en clases; al graduarse entran a trabajar por la mitad de precio |
 | 🍳 Cocina | Hora del almuerzo, cocineros y mesas |
 | 🏥 Enfermería | Los gatos se enferman y se curan con camas y enfermeras |
 | 😺 Ánimo | Cada gato está feliz o triste. Tócalo para felicitarlo, darle un bono o despedirlo |
@@ -42,6 +43,7 @@ Los scripts se cargan **en el orden de `index.html`** (el número de cada archiv
 | Cómo se ve un piso o un mueble | `js/dibujo/02-paredes.js`, `03-muebles.js`, `05-escena.js` |
 | Asuntos y decisiones del jefe | `js/negocio/05-eventos.js` |
 | Día de pago, almuerzo, enfermos | `js/negocio/03-nomina.js` y `06-animo.js` |
+| Escuela y clases para principiantes | `js/negocio/07-escuela.js` |
 | Pestañas y textos de la pantalla | `js/interfaz/01-paneles.js` |
 
 ## Probarlo en tu computadora

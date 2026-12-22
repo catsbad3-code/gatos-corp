@@ -3,6 +3,7 @@
 const ESTILO = {
   sotano: { paredI:'#e3cfae', paredD:'#efdcbc', suelo:['#b9a68a', '#c2af93'], borde:'#9a8568' },
   oficina:{ paredI:'#9fd3c2', paredD:'#b5e2d3', suelo:['#4f9f9a', '#5aaba5'], borde:'#3b7c78' },
+  escuela:{ paredI:'#bcd9ef', paredD:'#cfe5f6', suelo:['#e6bd84', '#dcb075'], borde:'#b98a50', tablas:true },
   cafe:   { paredI:'#f6e3b4', paredD:'#fbeec8', suelo:['#f4f1ea', '#e3ddd2'], borde:'#c9a77a' },
   enfer:  { paredI:'#d4ecf7', paredD:'#e4f3fa', suelo:['#f2f6f8', '#e2eaee'], borde:'#8fb4c6' },
   juntas: { paredI:'#f2cf6a', paredD:'#f8dc86', suelo:['#f0c27a', '#e7b569'], borde:'#c99350', tablas:true },
@@ -14,6 +15,7 @@ const ESTILO = {
 const ESTILO2 = {
   sotano: { paredI:'#d9e6ee', paredD:'#e6f0f5', suelo:['#5aaba5', '#4f9f9a'] },
   oficina:{ paredI:'#cfe3f5', paredD:'#dcecf9', suelo:['#e9e2d6', '#ddd4c5'] },
+  escuela:{ paredI:'#d5ead0', paredD:'#e2f2de', suelo:['#c98f5a', '#bc8350'] },
   cafe:   { paredI:'#f5d6dc', paredD:'#fae3e7', suelo:['#e8c49a', '#dcb586'] },
   enfer:  { paredI:'#cfe9e4', paredD:'#def3ef', suelo:['#dfeff7', '#cfe3ee'] },
   juntas: { paredI:'#e6d6f5', paredD:'#efe3fa', suelo:['#c98f5a', '#bc8350'] },
@@ -59,14 +61,14 @@ function hornear(p, cerrado){
   }
   poli([P(0, 0), P(N, 0), P(N, N), P(0, N)], null);
   if (!cerrado && rem >= 1 && id !== 'azotea'){   // alfombra
-    const col = { sotano:'#e9c46a', oficina:'#7aa6d6', cafe:'#f29bb0', enfer:'#8fd3c7', juntas:'#b48ad6', server:'#5ac8e6', ejec:'#c0392b' }[id];
+    const col = { sotano:'#e9c46a', oficina:'#7aa6d6', escuela:'#f2c14e', cafe:'#f29bb0', enfer:'#8fd3c7', juntas:'#b48ad6', server:'#5ac8e6', ejec:'#c0392b' }[id];
     poli([Q(2.2, 5.6, 1), Q(5.8, 5.6, 1), Q(5.8, 7.6, 1), Q(2.2, 7.6, 1)], col); poli([Q(2.5, 5.85, 1.5), Q(5.5, 5.85, 1.5), Q(5.5, 7.35, 1.5), Q(2.5, 7.35, 1.5)], null);
   }
   if (!cerrado && rem >= 1 && id === 'azotea'){ poli([Q(5.2, 4.6, 1), Q(7.6, 4.6, 1), Q(7.6, 7.0, 1), Q(5.2, 7.0, 1)], '#5ab36a'); }
   if (!cerrado) decorarParedes(id, c);
   if (!cerrado && rem >= 1 && ESTILO[id].paredI){   // cuadros en las paredes
     [[0.4, 1.0], [7.0, 7.6]].forEach(([a, b], k) => { enParedI(N - 1.6 + k * 0, N - 0.6, V * 1.1, V * 1.9, '#fff8e8'); });
-    enParedI(N - 1.45, N - 0.75, V * 1.25, V * 1.75, ['#f29bb0', '#7aa6d6', '#e9c46a', '#e0566a', '#6abf7a', '#b48ad6', '#f2c14e', '#5ac8e6'][PISOS.findIndex(x => x.id === id)]);
+    enParedI(N - 1.45, N - 0.75, V * 1.25, V * 1.75, ['#f29bb0', '#7aa6d6', '#f7a08a', '#e9c46a', '#e0566a', '#6abf7a', '#b48ad6', '#f2c14e', '#5ac8e6'][PISOS.findIndex(x => x.id === id)]);
   }
   if (!cerrado && rem >= 3 && ESTILO[id].paredI){   // letrero dorado
     const [x, y] = Q(3.2, 0, V * 2.25); c.save(); c.translate(x, y); c.transform(1, -0.5, 0, 1, 0, 0); c.font = `700 ${Math.round(V * 0.4)}px Fredoka,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#f2c14e'; c.strokeStyle = LINEA; c.lineWidth = 3; c.strokeText('★ GATOS CORP ★', 0, 0); c.fillText('★ GATOS CORP ★', 0, 0); c.restore();
@@ -93,6 +95,13 @@ function decorarParedes(id, c){
     vD(5, 7);
   } else if (id === 'oficina'){
     if (nv('amp') >= 2){ pI(0.9, 3.5, V * 0.85, V * 2.15, '#2b2f3a'); pI(1.0, 3.4, V * 0.95, V * 2.05, '#141a24'); cuadro('I', 4.2, 5.6, V * 1.0, V * 1.9, 'gato'); } else if (nv('amp') === 1) cuadro('I', 2.5, 5.0, V * 1.0, V * 1.9, 'barras'); vD(4.8, 7);
+  } else if (id === 'escuela'){
+    // pizarrón con repisa para las tizas
+    pD(1.1, 4.7, V * 0.8, V * 2.25, '#c48a50'); pD(1.22, 4.58, V * 0.92, V * 2.13, '#2f6b55'); pD(1.4, 1.75, V * 0.8, V * 0.86, '#fff'); pD(1.9, 2.15, V * 0.8, V * 0.86, '#f7a08a');
+    const tiza = (pts, col = '#f4fff6', g = 2) => { c.strokeStyle = col; c.lineWidth = g; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([a, z], k) => { const q = Q(a, 0, V * z); k ? c.lineTo(...q) : c.moveTo(...q); }); c.stroke(); };
+    tiza([[1.5, 1.95], [1.5, 1.1], [2.8, 1.1]]); tiza([[1.6, 1.25], [1.85, 1.45], [2.05, 1.35], [2.3, 1.7], [2.45, 1.6], [2.75, 1.95]], '#ffe08a');
+    tiza([[3.15, 1.35], [3.1, 1.65], [3.15, 1.95], [3.35, 1.8], [3.6, 1.8], [3.8, 1.95], [3.85, 1.65], [3.8, 1.35], [3.15, 1.35]], '#ffb3a6'); tiza([[3.3, 1.62], [3.4, 1.62]]); tiza([[3.55, 1.62], [3.65, 1.62]]); tiza([[4.05, 1.85], [4.4, 1.85]]); tiza([[4.05, 1.65], [4.4, 1.65]]); tiza([[4.05, 1.45], [4.3, 1.45]]);
+    vD(5.3, 7.3); cuadro('I', 1.4, 2.7, V * 1.1, V * 1.95, 'lista'); cuadro('I', 3.3, 4.6, V * 1.1, V * 1.95, 'gato'); cuadro('I', 5.2, 6.4, V * 1.1, V * 1.95, 'barras');
   } else if (id === 'cafe'){
     vD(5.2, 7.4); for (let k = 0; k < 6; k++) pD(0.8 + k * 0.7, 1.45 + k * 0.7, V * 0.75, V * 1.3, k % 2 ? '#ffffff' : '#bfe3f0'); cuadro('I', 2, 3.4, V * 1.2, V * 1.9, 'pez');
     const [x, y] = Q(0, 5.4, V * 1.7); c.fillStyle = '#fff'; c.strokeStyle = LINEA; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, G.tw * 0.32, G.tw * 0.36, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - G.tw * 0.22); c.moveTo(x, y); c.lineTo(x + G.tw * 0.15, y + 2); c.stroke();

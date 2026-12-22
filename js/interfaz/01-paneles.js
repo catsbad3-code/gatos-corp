@@ -3,7 +3,7 @@
 let tab = 'per';
 function pintarAscensor(){
   const evP = S.evento ? DEP[S.evento.dep].p : -1;
-  $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${abierto(k) ? PISOS[k].ico : '🔒'}</button>`).join('');
+  $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${icono(abierto(k) ? IM_PISO[PISOS[k].id] : 'candado')}</button>`).join('');
 }
 function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, 26, c * SP.al, 211, 274, 0, 0, 80, 104); }
 function txtMej(m){
@@ -21,16 +21,16 @@ function pintarVista(){
     const lista = MEJ.filter(m => m.p === p);
     v.innerHTML = `<div class="titulo"><b>Equipo · ${nombrePiso(p)}</b><div class="cuanto">${[1, 10, 'max'].map(c => `<button data-cuanto="${c}" class="${S.cuanto === c ? 'sel' : ''}">${c === 'max' ? 'Máx' : 'x' + c}</button>`).join('')}</div></div>
       <div class="mejoras" style="--n:${Math.min(3, lista.length)}">${lista.map(m => { const n = nv(m.id), sig = HITOS.find(h => h > n), ant = [0, ...HITOS].filter(h => h <= n).pop();
-        return `<div class="mej"><div class="arriba"><div class="ic">${m.pj !== undefined ? `<canvas data-cara="${m.pj}"></canvas>` : m.ico}</div><span class="nv" data-nv="${m.id}"></span></div><b title="${m.n}">${m.c}</b>
+        return `<div class="mej"><div class="arriba"><div class="ic">${m.pj !== undefined ? `<canvas data-cara="${m.pj}"></canvas>` : icono(m.id)}</div><span class="nv" data-nv="${m.id}"></span></div><b title="${m.n}">${m.c}</b>
         <small data-txt="${m.id}">${txtMej(m)}</small>${m.emp || m.id === 'solar' ? `<div class="hito" title="Al nivel ${sig}: rinden x2"><i style="width:${sig ? (n - ant) / (sig - ant) * 100 : 100}%"></i></div>` : ''}
-        <button class="comprar" data-comprar="${m.id}"><span class="mon"></span><span data-precio="${m.id}"></span></button></div>`; }).join('')}</div>`;
+        <button class="comprar" data-comprar="${m.id}"><span class="mon"></span><span data-precio="${m.id}"></span></button></div>`; }).join('')}</div>${PISOS[p].id === 'escuela' ? vistaEscuela() : ''}`;
     v.querySelectorAll('[data-cara]').forEach(cv => caraCanvas(+cv.dataset.cara, cv));
   }
   else if (tab === 'con'){
     const of = S.ofertas.map(o => { const D = DEP[o.dep], lleno = activosDe(o.dep).length >= capacidad(o.dep);
-      return `<div class="linea" style="${o.vip ? 'border-color:#f2c14e;background:#fff8dc' : ''}"><span class="e">${D.ico}</span><div class="t"><b>${o.n}</b><small>${o.cli} · paga <b style="color:var(--verde2)">${fmt(o.pago)}</b> · plazo ${tiempo(o.plazo)} · se va en <span data-exp="${o.id}">${Math.ceil(o.exp)}s</span></small></div><button class="btnN" data-aceptar="${o.id}" ${lleno ? 'disabled' : ''}>${lleno ? 'Lleno' : 'Firmar'}</button><button class="btnX" data-rechazar="${o.id}" aria-label="Rechazar">✕</button></div>`; });
+      return `<div class="linea" style="${o.vip ? 'border-color:#f2c14e;background:#fff8dc' : ''}"><span class="e">${icono(IM_EMP[D.emp])}</span><div class="t"><b>${o.n}</b><small>${o.cli} · paga <b style="color:var(--verde2)">${fmt(o.pago)}</b> · plazo ${tiempo(o.plazo)} · se va en <span data-exp="${o.id}">${Math.ceil(o.exp)}s</span></small></div><button class="btnN" data-aceptar="${o.id}" ${lleno ? 'disabled' : ''}>${lleno ? 'Lleno' : 'Firmar'}</button><button class="btnX" data-rechazar="${o.id}" aria-label="Rechazar">✕</button></div>`; });
     const ac = S.activos.map((c, k) => { const D = DEP[c.dep], primero = activosDe(c.dep)[0] === c;
-      return `<div class="linea"><span class="e">${D.ico}</span><div class="t"><b>${c.n}</b><small>${c.cli} · ${fmt(c.pago)} · <span data-t="${c.id}">${primero ? (c.t > 0 ? 'quedan ' + tiempo(c.t) : '⏰ tarde') : 'en espera'}</span></small><div class="barra verde"><i data-pr="${c.id}" style="width:${Math.min(100, c.hecho / c.w * 100)}%"></i></div></div></div>`; });
+      return `<div class="linea"><span class="e">${icono(IM_EMP[D.emp])}</span><div class="t"><b>${c.n}</b><small>${c.cli} · ${fmt(c.pago)} · <span data-t="${c.id}">${primero ? (c.t > 0 ? 'quedan ' + tiempo(c.t) : '⏰ tarde') : 'en espera'}</span></small><div class="barra verde"><i data-pr="${c.id}" style="width:${Math.min(100, c.hecho / c.w * 100)}%"></i></div></div></div>`; });
     v.innerHTML = `<div class="titulo"><b>Órdenes de clientes</b>${nv('secre') ? `<button class="btnN ${S.autoAcepta ? '' : 'btnM'}" data-auto="1" style="padding:3px 9px;font-size:12px">📞 Secretaria: ${S.autoAcepta ? 'firma sola' : 'apagada'}</button>` : '<small style="color:var(--tenue)">Una secretaria los firmaría sola</small>'}</div>
       <div class="filas">${ac.length ? `<small style="color:var(--tenue)">En curso</small>${ac.join('')}` : ''}${of.length ? `<small style="color:var(--tenue)">Ofertas nuevas</small>${of.join('')}` : `<p style="margin:4px 0;color:var(--tenue)">No hay ofertas ahora. Los clientes llegan solos cada poco.</p>`}</div>`;
   }
@@ -51,8 +51,8 @@ function pintarVista(){
       </div>`;
   }
   else if (tab === 'fin'){
-    const filas = Object.keys(SAL).filter(id => nv(id)).map(id => { const d = depDeEmp(id), e = enfDe(id); return `<div class="linea"><span class="e">${ICO_EMP[id]}</span><div class="t"><b>${NOM_EMP[id]}: ${nv(id)} × ${fmt(salarioEmp(id))}</b><small>= ${fmt(nv(id) * salarioEmp(id))} $BCT por día${d && S.aumentos[d] ? ` · aumento +${Math.round(S.aumentos[d] * 100)}%` : ''}${e ? ` · 🤒 ${e} enfermos (cobran igual)` : ''}</small></div></div>`; });
-    filas.push(`<div class="linea"><span class="e">🍽️</span><div class="t"><b>Comida de hoy: ${fmt(S.comidaHoy || 0)} $BCT</b><small>${abierto(2) ? `4 $BCT por gato que almuerza · comedor para ${Math.floor(comedor())}` : 'Abre la cocina para dar de comer a los gatos'}</small></div></div>`);
+    const filas = Object.keys(SAL).filter(id => nv(id)).map(id => { const d = depDeEmp(id), e = enfDe(id); return `<div class="linea"><span class="e">${icono(IM_EMP[id])}</span><div class="t"><b>${NOM_EMP[id]}: ${nv(id)} × ${fmt(salarioEmp(id))}</b><small>= ${fmt(nv(id) * salarioEmp(id))} $BCT por día${d && S.aumentos[d] ? ` · aumento +${Math.round(S.aumentos[d] * 100)}%` : ''}${e ? ` · 🤒 ${e} enfermos (cobran igual)` : ''}</small></div></div>`; });
+    filas.push(`<div class="linea"><span class="e">🍽️</span><div class="t"><b>Comida de hoy: ${fmt(S.comidaHoy || 0)} $BCT</b><small>${abierto(PI.cafe) ? `4 $BCT por gato que almuerza · comedor para ${Math.floor(comedor())}` : 'Abre la cocina para dar de comer a los gatos'}</small></div></div>`);
     v.innerHTML = `<div class="titulo"><b>Finanzas · Día ${S.dia}</b><span class="chip">Nómina en <span data-dia>${tiempo(DIA - S.diaT)}</span></span></div>
       <div class="filas">
         ${S.pend ? `<div class="linea" style="border-color:#f2c14e;background:#fff8dc"><span class="e">💰</span><div class="t"><b>Cuentas del día: ${fmt(totalCuentas(S.pend))} $BCT</b><small>Salarios ${fmt(S.pend.sal)} · alquiler ${fmt(S.pend.alq)}${S.pend.pub ? ' · publicidad ' + fmt(S.pend.pub) : ''}${S.pend.pre ? ' · banco ' + fmt(S.pend.pre) : ''}${S.pend.com ? ' · comida ' + fmt(S.pend.com) : ''}${S.pend.seg ? ' · seguro ' + fmt(S.pend.seg) : ''}${S.pend.soc ? ' · socio 15% ' + fmt(S.pend.soc) : ''}</small></div><button class="btnN" data-nomina="1">Pagar</button></div>` : ''}
@@ -73,7 +73,7 @@ function pintarVista(){
         ${(() => { const a = repartoAnimo(), cs = causas(); return `<div class="linea" style="display:block"><b>😺 Ánimo del equipo: ${Math.round(felicidad() * 100)}%</b><div style="display:flex;gap:10px;font-weight:700;margin:3px 0">😺 ${a.fel} felices <span>😐 ${a.nor}</span> <span>😿 ${a.tri} tristes</span></div>${cs.slice(0, 4).map(c => `<small style="display:block;color:${c[0] > 0 ? 'var(--verde2)' : c[0] < 0 ? '#d04a5e' : 'var(--tenue)'}">${c[1]} ${c[2]}</small>`).join('')}<small style="display:block;color:var(--tenue)">Toca un gato en la escena para hablar con él</small></div>`; })()}
         <div class="linea" style="display:block"><b>🕘 Horario de trabajo</b>${seg('horario', HORARIOS, 'horario')}<small style="color:var(--tenue)">${HORARIOS[S.horario].t}</small></div>
         <div class="linea" style="display:block"><b>☕ Pausas para descansar</b>${seg('pausas', PAUSAS, 'pausas')}<small style="color:var(--tenue)">${PAUSAS[S.pausas].t}</small></div>
-        <div class="linea"><span class="e">🧼</span><div class="t"><b>Higiene ${Math.round(higiene() * 100)}% · 🤒 ${totalEnf()} enfermos</b><small>${higiene() < 0.6 ? 'Edificio sucio: contrata limpiadores en el sótano' : 'Limpio. Pocos enfermos si comen bien y descansan'}${abierto(3) ? '' : ' · la enfermería se abre con 5K'}</small></div></div>
+        <div class="linea"><span class="e">🧼</span><div class="t"><b>Higiene ${Math.round(higiene() * 100)}% · 🤒 ${totalEnf()} enfermos</b><small>${higiene() < 0.6 ? 'Edificio sucio: contrata limpiadores en el sótano' : 'Limpio. Pocos enfermos si comen bien y descansan'}${abierto(PI.enfer) ? '' : ' · la enfermería se abre con ' + fmt(PISOS[PI.enfer].abre)}</small></div></div>
         <div class="linea" style="display:block"><b>📣 Publicidad</b>${seg('marketing', MARKETING, 'marketing')}<small style="color:var(--tenue)">${MARKETING[S.marketing].t}${S.marketing !== 'nada' ? ` · cuesta ${fmt(MARKETING[S.marketing].coste())} al día` : ''}</small></div>
         ${S.meta ? `<div class="linea"><span class="e">🎯</span><div class="t"><b>Meta de la junta: ganar ${fmt(S.meta.obj)}</b><small>${fmt(avanceMeta())} de ${fmt(S.meta.obj)} · quedan ${Math.max(0, S.meta.fin - S.dia)} días · premio: 10% y +6 ⭐</small>${barraPct(avanceMeta() / S.meta.obj)}</div></div>` : ''}
         <div class="linea"><span class="e">🛡️</span><div class="t"><b>Seguro de empresa ${S.seguro ? '(activo)' : ''}</b><small>${fmt(costeSeguro() || Math.round(nomina() * 0.04 + 25))} al día · paga la mitad de robos y multas</small></div><button class="btnN ${S.seguro ? 'btnM' : ''}" data-seguro="1">${S.seguro ? 'Quitar' : 'Contratar'}</button></div>
@@ -102,7 +102,7 @@ function pintarPiso(){
   $('nombrePiso').textContent = nombrePiso(p);
   const sig = PISOS.findIndex((x, k) => !abierto(k));
   $('prox').style.display = sig >= 0 && abierto(p) ? 'block' : 'none';
-  if (sig >= 0) $('prox').innerHTML = `<div class="fila"><span>Próximo: ${PISOS[sig].ico} ${PISOS[sig].n}</span></div><div class="barra"><i id="proxB"></i></div>`;
+  if (sig >= 0) $('prox').innerHTML = `<div class="fila"><span>${icono(IM_PISO[PISOS[sig].id])} Próximo: ${PISOS[sig].n}</span></div><div class="barra"><i id="proxB"></i></div>`;
   pintarAscensor(); pintarVista();
 }
 function estadoPiso(){
@@ -113,6 +113,7 @@ function estadoPiso(){
   if (!abierto(S.piso)) return null;
   if (d){ if (!nv(DEP[d].emp) && d !== 'ofi') return { t:`👀 Contrata ${DEP[d].quien} abajo` }; const c = activosDe(d)[0]; return c ? { t:`${DEP[d].ico} ${c.n} · ${Math.floor(c.hecho / c.w * 100)}%`, pr:c.hecho / c.w } : { t:'💤 Sin órdenes · ve a Órdenes', tab:'con' }; }
   if (id === 'sotano') return { t:`🧹 Higiene del edificio: ${Math.round(higiene() * 100)}%` };
+  if (id === 'escuela'){ const t = S.alumnos.map(faltaClase); return t.length ? { t:`🎓 ${t.length} de ${sitiosEsc()} alumnos · gradúa en ${tiempo(Math.min(...t))}` } : { t:'🎒 Matricula a un gato principiante', tab:'per' }; }
   if (id === 'cafe') return almuerzo() ? { t:`🍽️ Almuerzo: comen ${S.comidos} de ${Math.max(1, gatosTotal() - totalEnf())} gatos` } : { t:`🍳 Almuerzo en ${tiempo(((ALM0 - S.diaT) + DIA) % DIA)} · comida para ${Math.floor(comedor())}` };
   if (id === 'enfer') return { t:`🤒 ${totalEnf()} enfermos · 🛏️ ${nv('cama')} · 🩺 ${nv('enfe')}` };
   if (id === 'juntas') return { t:`📊 Analistas: aciertan ${Math.round(acierto() * 100)}% · +${Math.round((multi() / felicidad() - 1) * 100)}% a todo` };
@@ -138,6 +139,7 @@ function actualizar(){
   document.querySelectorAll('[data-exp]').forEach(e => { const o = S.ofertas.find(x => x.id === +e.dataset.exp); if (o) e.textContent = Math.ceil(o.exp) + 's'; });
   document.querySelectorAll('[data-dia]').forEach(e => e.textContent = tiempo(DIA - S.diaT)); document.querySelectorAll('[data-diab]').forEach(e => e.style.width = S.diaT / DIA * 100 + '%');
   document.querySelectorAll('[data-cobrar]').forEach(b => { const m = mision(+b.dataset.cobrar); b.disabled = m.v < m.meta; });
+  actualizarEscuela();
   const sig = PISOS.findIndex((x, k) => !abierto(k));
   if (sig >= 0 && $('proxB')) $('proxB').style.width = Math.min(100, S.total / PISOS[sig].abre * 100) + '%';
   if ($('cerrB')) $('cerrB').style.width = Math.min(100, S.total / PISOS[S.piso].abre * 100) + '%';

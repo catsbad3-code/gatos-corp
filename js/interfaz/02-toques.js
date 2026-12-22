@@ -27,6 +27,7 @@ document.addEventListener('click', e => {
   else if (d.mkCerrar){ cerrarPos(d.mkCerrar); }
   else if (d.marketing){ S.marketing = d.marketing; avisar(`📣 Publicidad: ${MARKETING[S.marketing].n}`); pintarVista(); }
   else if (d.seguro){ S.seguro = !S.seguro; avisar(S.seguro ? '🛡️ Contrataste el seguro de empresa' : '🛡️ Quitaste el seguro'); pintarVista(); }
+  else if (d.clase){ matricular(d.clase); }
   else if (d.curso){ darCurso(d.curso); }
   else if (d.bono){ const c = +d.bono; if (S.bct >= c){ S.bct -= c; S.hoy.out += c; S.animo += 0.15; fiesta(70); avisar('🎁 ¡Bono para todos! Están felices'); pintarVista(); } }
   else if (d.prestamo){ pedirPrestamo(); pintarVista(); }

@@ -4,11 +4,11 @@ const nv = id => S.nv[id] || 0;
 const hitos = n => HITOS.filter(h => n >= h).length;
 const extra = { limp:() => (1 + 0.25 * nv('escoba')) * (1 + 0.25 * nv('trapo')), escr:() => 1 + 0.25 * nv('compu'), srv:() => 1 + 0.25 * nv('frio'), ejec:() => 1 };
 const ESTILOS = ['Básico', 'Moderno', 'Elegante', 'De lujo'];
-const COSTE_REM = [800, 6000, 20000, 40000, 120000, 500000, 2e6, 8e6];
+const COSTE_REM = [800, 6000, 5000, 20000, 40000, 120000, 500000, 2e6, 8e6];
 const costeRem = p => COSTE_REM[p] * [1, 15, 180][S.rem[PISOS[p].id]];
 const remDe = id => 2 ** S.rem[PISOS[M[id].p].id];
-const QUE_REM = { sotano:'Limpieza x2', oficina:'Trading x2', cafe:'Comedor y descanso +50%', enfer:'Curan el doble', juntas:'+15% a todo', server:'Algoritmos x2', ejec:'Fondos x2', azotea:'Venta de luz x2' };
-const gatosTotal = () => nv('gere') + nv('limp') + nv('escr') + nv('ejec') + nv('coci') + nv('enfe') + nv('cafe') + Math.ceil(nv('srv') / 4);
+const QUE_REM = { sotano:'Limpieza x2', oficina:'Trading x2', escuela:'Aprenden x2', cafe:'Comedor y descanso +50%', enfer:'Curan el doble', juntas:'+15% a todo', server:'Algoritmos x2', ejec:'Fondos x2', azotea:'Venta de luz x2' };
+const gatosTotal = () => nv('gere') + nv('maestro') + nv('limp') + nv('escr') + nv('ejec') + nv('coci') + nv('enfe') + nv('cafe') + Math.ceil(nv('srv') / 4);
 // enfermos: siguen cobrando pero no trabajan
 const enfDe = id => Math.min(nv(id), S.enf[id] || 0);
 const nvEff = id => Math.max(0, nv(id) - enfDe(id));
@@ -17,16 +17,16 @@ const higiene = () => Math.min(1, (limpieza() * 2 + 6) / Math.max(1, gatosTotal(
 // el almuerzo
 const ALM0 = 50, ALM1 = 68;
 const almuerzo = () => S.diaT >= ALM0 && S.diaT < ALM1;
-const comedor = () => abierto(2) ? Math.min(6 * nvEff('coci'), 6 + 4 * nv('mesa')) * (1 + 0.5 * S.rem.cafe) : 0;
+const comedor = () => abierto(PI.cafe) ? Math.min(6 * nvEff('coci'), 6 + 4 * nv('mesa')) * (1 + 0.5 * S.rem.cafe) : 0;
 const PAUSAS = { cortas:{ n:'Cortas', t:'+10% trabajo · −10% felicidad · más enfermos', ritmo:1.1, fel:-0.1, enf:0.015 }, normales:{ n:'Normales', t:'Pausas normales', ritmo:1, fel:0, enf:0 }, largas:{ n:'Largas', t:'−10% trabajo · +10% felicidad · menos enfermos', ritmo:0.9, fel:0.1, enf:-0.01 } };
-const descanso = () => Math.round((12 + 4 * nv('sofa') + (abierto(2) ? 4 + 2 * nv('mesa') : 0)) * (1 + 0.5 * S.rem.cafe) * (S.pausas === 'largas' ? 1.25 : S.pausas === 'cortas' ? 0.8 : 1));
+const descanso = () => Math.round((12 + 4 * nv('sofa') + (abierto(PI.cafe) ? 4 + 2 * nv('mesa') : 0)) * (1 + 0.5 * S.rem.cafe) * (S.pausas === 'largas' ? 1.25 : S.pausas === 'cortas' ? 0.8 : 1));
 function felicidad(){ const g = Math.max(1, gatosTotal()), q = descanso() / g; let f = 0.5 + 0.5 * Math.min(1, q) + 0.25 * Math.max(0, Math.min(1, (q - 1) / 0.5)); f += S.animo + HORARIOS[S.horario].fel + PAUSAS[S.pausas].fel + (S.premio > 0 ? 0.1 : 0) + (S.dobleDias > 0 ? 0.12 : 0) - (S.diaT >= ALM1 ? S.hambre * 0.2 : 0) - (higiene() < 0.6 ? 0.1 : 0); if (S.deuda > 0) f -= 0.3; return Math.max(0.2, Math.min(1.4, f)); }
 const multi = () => (1 + 0.15 * S.rem.juntas) * (1 + 0.1 * nvEff('cafe')) * (1 + 0.05 * nv('trofeo')) * (1 + 0.1 * S.acc) * felicidad();
 // decisiones del jefe
 const HORARIOS = { normal:{ n:'Normal', t:'Todo normal', ritmo:1, fel:0, sal:1 }, extra:{ n:'Horas extra', t:'+30% trabajo · −15% felicidad · salarios +20%', ritmo:1.3, fel:-0.15, sal:1.2 }, corta:{ n:'Semana corta', t:'−15% trabajo · +15% felicidad', ritmo:0.85, fel:0.15, sal:1 } };
 const MARKETING = { nada:{ n:'Nada', t:'Sin gasto', ofertas:1, rep:0, coste:() => 0 }, folletos:{ n:'Folletos', t:'Más clientes · +1 ⭐ al día', ofertas:0.7, rep:1, coste:() => 30 + nomina() * 0.08 }, tele:{ n:'Anuncio en TV', t:'Muchos más clientes y VIP · +3 ⭐ al día', ofertas:0.5, rep:3, coste:() => 300 + nomina() * 0.25 } };
 const pagoRep = () => 0.6 + S.rep / 100 * 0.8;
-const ALQUILER = [15, 40, 120, 300, 700, 1800, 4500, 10000];
+const ALQUILER = [15, 40, 25, 120, 300, 700, 1800, 4500, 10000];
 const enUso = k => k === 1 || MEJ.some(m => m.p === k && nv(m.id) > 0);
 const alquiler = () => PISOS.reduce((a, P0, k) => a + (abierto(k) && enUso(k) ? ALQUILER[k] : 0), 0);
 const NOMBRES = ['Michi', 'Garfio', 'Pelusa', 'Bigotes', 'Luna', 'Tigre', 'Nieve', 'Canela', 'Simba', 'Kira', 'Oreo', 'Manchas', 'Sombra', 'Chispa'];

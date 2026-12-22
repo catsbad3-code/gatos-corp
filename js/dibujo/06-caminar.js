@@ -35,6 +35,7 @@ function andar(g, dt){
 function moverGatos(dt){
   const fel = felicidad(); let fuera = gatos.filter(g => g.sentado && g.estado !== 'silla').length;
   gatos.forEach(g => {
+    if (g.maestro && !g.boc && S.alumnos.length && Math.random() < dt * 0.25){ g.boc = ['📖', '✏️', '💡'][Math.floor(Math.random() * 3)]; g.bocT = 2; }
     g.hm = humorGato(g);
     g.bocT -= dt; if (g.bocT <= 0){ g.boc = null; if (Math.random() < dt * 0.22){ const h = humorGato(g); g.boc = Math.random() < 0.4 && !g.cama ? caraHumor(h) : burbuja(h); g.bocT = 1.6; } }
     if (g.sentado){
@@ -51,7 +52,7 @@ function moverGatos(dt){
     const ca = celda(g.i), cb = celda(g.j);
     if (!libre(ca, cb)){ const [a, b] = celdaLibreCerca(ca, cb); g.i = (a + 0.5) / RES; g.j = (b + 0.5) / RES; g.ruta = null; }
     if (g.espera > 0){ g.espera -= dt; if (g.espera <= 0){
-      for (let t = 0; t < 12 && !g.ruta; t++){ const [a, b] = g.cocina ? celdaLibreCerca(Math.floor((0.5 + Math.random() * 4.5) * K * RES), Math.floor((1.3 + Math.random() * 1.0) * RES)) : celdaLibreCerca(Math.floor(Math.random() * NC), Math.floor(Math.random() * NC)); rutaA(g, a, b); }
+      for (let t = 0; t < 12 && !g.ruta; t++){ const [a, b] = g.maestro ? celdaLibreCerca(Math.floor((1.2 + Math.random() * 4) * K * RES), Math.floor((1.0 + Math.random() * 1.2) * RES)) : g.cocina ? celdaLibreCerca(Math.floor((0.5 + Math.random() * 4.5) * K * RES), Math.floor((1.3 + Math.random() * 1.0) * RES)) : celdaLibreCerca(Math.floor(Math.random() * NC), Math.floor(Math.random() * NC)); rutaA(g, a, b); }
       if (!g.ruta) g.espera = 1;
     } return; }
     if (andar(g, dt)){ g.espera = 1 + Math.random() * 2.5; if (g.cocina && Math.random() < 0.5){ g.boc = ['🍳', '🥘', '🐟'][Math.floor(Math.random() * 3)]; g.bocT = 1.5; } else if (g.c === GATO.enfermera && PISOS[S.piso].id === 'enfer' && Math.random() < 0.5){ g.boc = '💊'; g.bocT = 1.5; } }
