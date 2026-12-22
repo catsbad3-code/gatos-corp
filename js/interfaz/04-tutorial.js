@@ -3,7 +3,7 @@
 const TUTO = [
   { t:'¡Bienvenido, jefe! Toca 📄 Órdenes y firma la orden de un cliente.', ok:() => S.st.aceptados >= 1, el:'[data-tab="con"]', prem:10 },
   { t:'Tú mismo haces la orden en tu laptop. Espera a terminarla para cobrar.', ok:() => S.st.hechos >= 1, prem:10 },
-  { t:'Ahorra 80 $BCT y compra un escritorio en 👥 Equipo.', ok:() => nv('mueble') >= 1, el:'[data-tab="per"]', prem:20 },
+  { t:'Ahorra 80 monedas y compra un escritorio en 👥 Equipo.', ok:() => nv('mueble') >= 1, el:'[data-tab="per"]', prem:20 },
   { t:'Contrata a tu primer trader en 👥 Equipo (o mándalo a la escuela cuando la tengas).', ok:() => nv('escr') >= 1 || S.alumnos.some(a => a.id === 'escr'), el:'[data-tab="per"]', prem:30 },
   { t:'Al final del día llegan las cuentas. Págalas con el botón de abajo.', ok:() => S.st.nominas >= 1, el:'#bJefe', prem:30 },
   { t:'Prueba el 📈 Mercado: compra si crees que sube y vende si crees que baja.', ok:() => S.st.ops >= 1, el:'[data-tab="mer"]', prem:30 },
@@ -17,7 +17,7 @@ function tutorial(){
   const paso = TUTO[S.tuto];
   if (paso.ok()){
     S.bct += paso.prem; S.tuto++; fiesta(30);
-    avisar(S.tuto >= TUTO.length ? '🎓 ¡Tutorial terminado! Ya sabes ser el jefe' : `✅ ¡Bien hecho! +${paso.prem} $BCT`);
+    avisar(S.tuto >= TUTO.length ? '🎓 ¡Tutorial terminado! Ya sabes ser el jefe' : `✅ ¡Bien hecho! +${paso.prem} monedas`);
     tutorial.k = null; return tutorial();
   }
   caja.style.display = 'block';

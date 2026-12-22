@@ -24,12 +24,12 @@ function trabajarContratos(dt){
   S.activos = S.activos.filter(c => {
     if (c.hecho < c.w) return true;
     const tarde = c.t < 0, pago = c.pago * (tarde ? 0.5 : 1); ganar(pago); S.st.hechos++; cambiarRep(tarde ? -6 : 2);
-    avisar(`${tarde ? '⏰' : '✅'} ${c.cli} pagó ${fmt(pago)} $BCT por «${c.n}»${tarde ? ' (tarde: la mitad)' : ''}`);
+    avisar(`${tarde ? '⏰' : '✅'} ${c.cli} pagó ${fmt(pago)} monedas por «${c.n}»${tarde ? ' (tarde: la mitad)' : ''}`);
     if (DEP[c.dep].p === S.piso && G){ const rc = $('escena').getBoundingClientRect(); for (let k = 0; k < 8; k++) moneda(rc.left + G.cx + (Math.random() - 0.5) * 80, rc.top + G.oy + G.tw * 2); flotan.push({ x:G.cx, y:G.oy + G.tw * 1.5, t:'+' + fmt(pago), v:1.3 }); }
     return false;
   });
   S.ofertas.forEach(o => o.exp -= dt); S.ofertas = S.ofertas.filter(o => o.exp > 0);
   tOferta -= dt;
-  if (tOferta <= 0){ tOferta = (S.st.hechos < 10 ? 9 + Math.random() * 7 : 12 + Math.random() * 16) * MARKETING[S.marketing].ofertas * (1.4 - S.rep / 125); if (S.ofertas.length < 4){ const o = nuevaOferta(); if (o && !(nv('secre') && S.autoAcepta)) avisar(`📩 Nueva orden: ${o.n} (${fmt(o.pago)} $BCT)`); } }
+  if (tOferta <= 0){ tOferta = (S.st.hechos < 10 ? 9 + Math.random() * 7 : 12 + Math.random() * 16) * MARKETING[S.marketing].ofertas * (1.4 - S.rep / 125); if (S.ofertas.length < 4){ const o = nuevaOferta(); if (o && !(nv('secre') && S.autoAcepta)) avisar(`📩 Nueva orden: ${o.n} (${fmt(o.pago)} monedas)`); } }
   if (nv('secre') && S.autoAcepta) [...S.ofertas].forEach(o => aceptar(o.id, true));
 }

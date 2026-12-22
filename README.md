@@ -16,7 +16,22 @@ Juego *idle* de una empresa de **trading** llevada por gatos. Empiezas solo, en 
 | 👔 Jefe | Horario, pausas, publicidad, seguro, cursos y meta de la junta |
 | 📅 Años | El juego no se acaba: cada 30 días es un año nuevo |
 
-La moneda del juego es **$BCT**. El saldo vive en el navegador (localStorage). La billetera es un prototipo: **los retiros están desactivados** y el juego nunca pide frases semilla ni claves privadas.
+Las **monedas** del juego viven en el navegador (localStorage) y no son BCT. **Los retiros están desactivados** y el juego nunca pide frases semilla ni claves privadas.
+
+## Pagos con BCT (Ronin)
+
+Los pisos, ampliar la oficina y remodelar se pagan con una transacción de BCT a la tesorería. Los precios están en **dólares** en `api/_nucleo.js` y se cobran en BCT al cambio del momento (DexScreener). Lo demás se compra con monedas del juego, que no son BCT.
+
+Se encienden solos al poner estas variables en Vercel (Settings → Environment Variables) y volver a publicar:
+
+| Variable | Qué es |
+|---|---|
+| `GC_TESORERIA` | Dirección **pública** que recibe el BCT. Mejor una billetera nueva solo para este juego: así un mismo envío no se puede usar también en BadCats |
+| `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` | La base de datos donde se apuntan las compras |
+
+Sin ellas el juego funciona como antes, todo con monedas. En la base de datos, `gc:ventas` son las ventas y `gc:repetidas` los pagos dobles que hay que devolver a mano.
+
+Pruebas: `node --test pruebas/pagos.test.js` y `python3 pruebas/navegador.py`.
 
 ## Carpetas
 
@@ -29,6 +44,8 @@ La moneda del juego es **$BCT**. El saldo vive en el navegador (localStorage). L
 | `js/dibujo/` | Vista isométrica, paredes, muebles, gatos, escena, caminar y dibujar cada fotograma |
 | `js/negocio/` | Mercado, órdenes, día de pago, junta, asuntos del jefe y ánimo de los gatos |
 | `js/interfaz/` | Pestañas, tarjetas, botones y billetera |
+| `api/` | El servidor: precios, cotizar y comprobar pagos en Ronin |
+| `pruebas/` | Pruebas de los pagos |
 | `js/inicio/` | Lo que se gana sin estar y el bucle que arranca el juego |
 | `vercel.json` | Ajustes para publicarlo en Vercel |
 

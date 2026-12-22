@@ -4,7 +4,7 @@ let antes = performance.now(), tUi = 0, tSave = 0;
 function bucle(now){
   requestAnimationFrame(bucle);
   const dt = Math.max(0, Math.min(0.1, (now - antes) / 1000)); antes = now;
-  if (!$('escena').clientHeight) return;
+  if (PAGO.bloqueado || !$('escena').clientHeight) return;
   if (!G || G.cw !== $('escena').clientWidth || G.ch !== $('escena').clientHeight) medir();
   reloj += dt;
   // la empresa trabaja
@@ -24,7 +24,7 @@ function bucle(now){
   else { tEvento -= dt; if (tEvento <= 0) nuevoEvento(); }
   const ab = PISOS.filter((_, k) => abierto(k)).length, li = PISOS.filter((_, k) => listo(k)).length;
   if (ab !== bucle.ab){ bucle.ab = ab; pintarPiso(); }
-  if (li > (bucle.li ?? li)){ const k = PISOS.findIndex((_, i) => listo(i) && !(bucle.avis || []).includes(i)); if (k >= 0){ bucle.avis = (bucle.avis || []).concat(k); avisar(`🔓 Ya puedes comprar ${PISOS[k].n} por ${fmt(PISOS[k].precio)} $BCT`); pintarAscensor(); } } bucle.li = li;
+  if (li > (bucle.li ?? li)){ const k = PISOS.findIndex((_, i) => listo(i) && !(bucle.avis || []).includes(i)); if (k >= 0){ bucle.avis = (bucle.avis || []).concat(k); avisar(`🔓 Ya puedes comprar ${PISOS[k].n} por ${PAGO.activo ? precioReal(itemPiso(k)) : fmt(PISOS[k].precio) + ' monedas'}`); pintarAscensor(); } } bucle.li = li;
   try { moverGatos(dt); dibujar(); } catch (e) { console.error(e); }
   try { pintarFx(dt); } catch (e) {}
   tUi += dt; if (tUi > 0.25){ tUi = 0; actualizar(); tutorial(); pintarAscensor.t = (pintarAscensor.t || 0) + 1; if (pintarAscensor.t % 4 === 0){ pintarAscensor(); if (tab === 'con' && (S.ofertas.length + S.activos.length) !== pintarVista.n){ pintarVista.n = S.ofertas.length + S.activos.length; pintarVista(); } if (tab === 'fin' || tab === 'emp') pintarVista(); } }
@@ -36,6 +36,7 @@ iniciarMercado(); if (!S.meta) nuevaMeta();
 try { if (localStorage.getItem('gatoscorp-plegado')) plegar(true); } catch (e) {}
 ajustarPanel(); addEventListener('resize', ajustarPanel);
 armarGatos(); pintarPiso();
+iniciarPagos();
 requestAnimationFrame(bucle);
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else antes = performance.now(); });
