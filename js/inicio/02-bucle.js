@@ -8,14 +8,14 @@ function bucle(now){
   if (!G || G.cw !== $('escena').clientWidth || G.ch !== $('escena').clientHeight) medir();
   reloj += dt;
   // la empresa trabaja
-  trabajarContratos(dt); mercado(dt);
+  trabajarContratos(dt); mercado(dt); escuela(dt);
   if (claveGatos() !== armarGatos.k) armarGatos();
   if (ventaLuz()) ganar(ventaLuz() * dt);
   if (S.pend){ S.pend.t -= dt; if (nv('gere') && S.pend && S.pend.t < 26 && S.bct >= totalCuentas(S.pend) + S.deuda) pagarNomina(false); else if (S.pend.t <= 0) pagarNomina(false); }
   if (nv('gere') && S.imp && S.imp.t < 85 && S.bct >= S.imp.c) pagarImpuestos(false);
   if (nv('gere') && S.evento && S.evento.t < 40 && !['mes', 'inversor', 'candidato'].includes(S.evento.tipo)){ const tx = textoEvento(S.evento), k = tx.op[0][2] && S.bct < tx.op[0][2] ? 1 : (S.evento.tipo === 'auditoria' ? 1 : 0); const t = S.evento.tipo; decidir(k); setTimeout(() => avisar(`🧑‍💼 El gerente decidió por ti (${t})`), 3200); }
   tNoticia -= dt; if (tNoticia <= 0){ tNoticia = 50 + Math.random() * 50; noticia(); }
-  if (!S.enAlm && almuerzo()){ S.enAlm = true; const g = Math.max(1, gatosTotal() - totalEnf()); S.comidos = abierto(2) ? Math.min(g, Math.floor(comedor())) : g; S.hambre = abierto(2) ? 1 - S.comidos / g : 0.25; S.comidaHoy += abierto(2) ? S.comidos * (S.precioCom || 4) : 0; avisar(abierto(2) ? `🍽️ ¡Hora del almuerzo! Comen ${S.comidos} de ${g} gatos${S.hambre > 0.2 ? ' · faltan cocineros o mesas' : ''}` : '🍽️ Hora del almuerzo: traen comida de casa (abre la cocina para que coman mejor)'); armarGatos(); }
+  if (!S.enAlm && almuerzo()){ S.enAlm = true; const g = Math.max(1, gatosTotal() - totalEnf()); S.comidos = abierto(PI.cafe) ? Math.min(g, Math.floor(comedor())) : g; S.hambre = abierto(PI.cafe) ? 1 - S.comidos / g : 0.25; S.comidaHoy += abierto(PI.cafe) ? S.comidos * (S.precioCom || 4) : 0; avisar(abierto(PI.cafe) ? `🍽️ ¡Hora del almuerzo! Comen ${S.comidos} de ${g} gatos${S.hambre > 0.2 ? ' · faltan cocineros o mesas' : ''}` : '🍽️ Hora del almuerzo: traen comida de casa (abre la cocina para que coman mejor)'); armarGatos(); }
   if (S.enAlm && !almuerzo()){ S.enAlm = false; armarGatos(); }
   if (S.imp){ S.imp.t -= dt; if (S.imp.t <= 0) pagarImpuestos(true); }
   S.diaT += dt; if (S.diaT >= DIA) finDelDia();

@@ -24,6 +24,7 @@ function medir(){
   G = { W:r.width, H, d, cw:$('escena').clientWidth, ch:$('escena').clientHeight, nK:-1 };
   fijarN();
   const b = Math.max(22, Math.min(34, (H - 30) / PISOS.length - 4)); $('ascensor').style.setProperty('--b', b + 'px');
+  document.body.classList.toggle('ascAlto', (H - PISOS.length * (b + 4) - 12) / 2 < 54);   // si el ascensor llega abajo, el botón del menú se pone al lado
 }
 const P = (i, j, z = 0) => [G.cx + (i - j) * G.hw, G.oy + (i + j) * G.hh - z];
 function poli(pts, color, borde = true){ X.beginPath(); X.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) X.lineTo(pts[k][0], pts[k][1]); X.closePath(); if (color){ X.fillStyle = color; X.fill(); } if (borde){ X.strokeStyle = LINEA; X.lineWidth = 1.3; X.lineJoin = 'round'; X.stroke(); } }

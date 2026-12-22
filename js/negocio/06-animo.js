@@ -28,6 +28,8 @@ function rolGato(g){
   const id = PISOS[S.piso].id;
   if (g.jefe) return { n:'Tú, el jefe', id:null };
   if (g.cama) return { n:'Enfermo, descansando', id:null };
+  if (g.alumno) return { n:'Alumno de ' + CLASES[g.alumno].n, id:null };
+  if (g.maestro) return { n:'Maestro', id:'maestro' };
   if (g.cocina) return { n:'Cocinero', id:'coci' };
   if (id === 'sotano') return { n:'Limpiador', id:'limp' };
   if (id === 'oficina') return { n:'Trader', id:'escr' };
@@ -38,7 +40,7 @@ function rolGato(g){
   if (id === 'ejec') return { n:'Gestor de fondos', id:'ejec' };
   return { n:'Técnico', id:null };
 }
-const nombreGato = g => g.jefe ? 'Jefe' : NOMBRES[(g.k * 5 + S.piso * 3) % NOMBRES.length];
+const nombreGato = g => g.jefe ? 'Jefe' : g.nom ? g.nom : NOMBRES[(g.k * 5 + S.piso * 3) % NOMBRES.length];
 let fichaG = null;
 function fichaGato(g){
   fichaG = g; const h = humorGato(g), r = rolGato(g), cs = causas(), pc = h < 0.8 ? cs.filter(c => c[0] < 0) : cs.filter(c => c[0] >= 0), piensa = (pc[0] || cs[0])[2];

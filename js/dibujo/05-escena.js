@@ -30,7 +30,7 @@ function cosasDelPiso(p){
       add(mesaCom(i, j, sienta(a, i + 0.75, j + 1.25, 'atras', V * 0.32), sienta(b, i + 0.75, j - 0.3, 'izq', V * 0.32))); }
     else for (let k = 0; k < mesasCom(); k++){ const [i, j] = MESAS_COM[k]; add(mesaCom(i, j)); }
     for (let k = 0; k < sofasCafe(); k++){ const [i, j] = SOFAS_CAFE[k], a = gatos[s++], b = gatos[s++], fa = sienta(a, i + 0.5, j + 0.4, 'der', V * 0.37), fb = sienta(b, i + 0.5, j + 1.15, 'der', V * 0.37);
-      add(sofa(i, j, () => { if (fa) fa(); if (fb) fb(); }, ['#8fcf9a', '#6fb07b', '#7fc08a'], 1.6)); }
+      add(sofa(i, j, () => { if (fa) fa(); if (fb) fb(); }, ['#8fcf9a', '#6fb07b', '#7fc08a'], 1.6)); add(mesaCentro(i + 1.05, j + 0.1, 1.4)); }
     add(estufa(1.0 * K, 0.3 * K)); add(nevera(0.25 * K, 0.3 * K)); add(encimera(2.2 * K, 0.3 * K)); add(cafetera(3.9 * K, 0.3 * K)); add(agua(6.9 * K, 1.6 * K)); add(planta(0.3 * K, 7.2 * K));
   }
   if (id === 'enfer'){
@@ -39,9 +39,14 @@ function cosasDelPiso(p){
     add(botiquin(6.9 * K, 0.4 * K)); add(agua(6.9 * K, 1.8 * K)); add(planta(7.1 * K, 7.1 * K)); add(mesita(5.2 * K, 0.3 * K));
   }
   if (id === 'juntas'){
-    add(mesaJuntas(2.2 * K, 3.2 * K)); const a0 = 2.2 * K, b0 = 3.2 * K, sillas = [0, 1, 2, 0, 1, 2].map((q, k) => [a0 + 0.2 + q, k < 3 ? b0 - 0.7 : b0 + 1.6]);
-    sillas.forEach(([i, j], k) => add(sillaJ(i, j, sienta(gatos[k], i + 0.25, j + 0.25, k < 3 ? 'izq' : 'atras', V * 0.37))));
+    add(mesaJuntas(1.9 * K, 3.2 * K)); const a0 = 1.9 * K, b0 = 3.2 * K, sillas = [0, 1, 2, 0, 1, 2].map((q, k) => [a0 + 0.45 + q * 1.6, k < 3 ? b0 - 0.6 : b0 + 1.6]);
+    sillas.forEach(([i, j], k) => add(sillaJ(i, j, sienta(gatos[k], i + 0.25, j + 0.25, k < 3 ? 'izq' : 'atras', V * 0.36), k >= 3)));
     add(cafetera(6.6 * K, 0.3 * K)); add(planta(0.3 * K, 7.1 * K)); if (nv('cafe') >= 3) add(agua(0.3 * K, 0.3 * K));
+  }
+  if (id === 'escuela'){
+    for (let k = 0; k < Math.min(8, sitiosEsc()); k++){ const [i, j] = PUPITRES[k], g = gatos[k] && gatos[k].alumno ? gatos[k] : null; add(pupitre(i, j, sienta(g, i + 0.47, j + 0.92, 'atras', V * 0.34))); }
+    add(globo(6.6 * K, 0.3 * K)); add(estante(0.05, 5.2 * K)); add(planta(0.3 * K, 0.5 * K, 1)); add(planta(7.2 * K, 7.1 * K, 0));
+    if (nv('libros') >= 3) add(estante(0.05, 3.6 * K));
   }
   if (id === 'server'){
     for (let k = 0; k < Math.min(12, nv('srv')); k++) add(rack(K * (0.6 + (k % 6) * 1.1), K * (1.0 + Math.floor(k / 6) * 2.4)));
@@ -49,16 +54,18 @@ function cosasDelPiso(p){
   }
   if (id === 'ejec'){
     for (let k = 0; k < mesasEje(); k++){ const [i, j] = SITIOS_EJEC[k]; add(escritorio(i, j, sienta(gatos[k], i + 0.75, j + 1.25, 'atras', V * 0.34), true)); }
-    const m = mesasEje();
+    const m = mesasEje(), sx = 6.0 * K;
     add(estante(0.05 * K, 3.6 * K)); add(trofeos(4.6 * K, 0.2 * K, Math.min(3, 1 + nv('trofeo'))));
     if (nv('trofeo') >= 3) add(trofeos(6.1 * K, 0.2 * K, 3));
-    add(sofa(6.6 * K, 5.6 * K, sienta(gatos[m], 6.6 * K + 0.5, 5.6 * K + 0.45, 'der', V * 0.37))); if (nv('ejec') >= 6) add(sofa(6.6 * K, 6.6 * K, sienta(gatos[m + 1], 6.6 * K + 0.5, 6.6 * K + 0.45, 'der', V * 0.37))); add(planta(7.2 * K, 0.3 * K));
+    add(sofa(sx, 5.4 * K, sienta(gatos[m], sx + 0.5, 5.4 * K + 0.45, 'der', V * 0.37))); add(mesaCentro(sx + 1.05, 5.4 * K + 0.05, 0.8));
+    if (nv('ejec') >= 6){ add(sofa(sx, 6.6 * K, sienta(gatos[m + 1], sx + 0.5, 6.6 * K + 0.45, 'der', V * 0.37))); add(mesaCentro(sx + 1.05, 6.6 * K + 0.05, 0.8)); }
+    add(planta(7.2 * K, 0.3 * K));
   }
   if (id === 'azotea'){
     for (let k = 0; k < Math.min(12, nv('solar')); k++) add(panel(K * (0.5 + (k % 4) * 1.8), K * (0.5 + Math.floor(k / 4) * 1.6)));
     add(tanque(6.3 * K, 6.2 * K)); if (nv('antena')) add(antena(5.4 * K, 6.6 * K));
   }
-  if (S.rem[id] >= 2 && id !== 'azotea' && id !== 'server') { add(planta(0.25 * K, 4.6 * K)); }
+  if (S.rem[id] >= 2 && id !== 'azotea' && id !== 'server' && id !== 'escuela') { add(planta(0.25 * K, 4.6 * K)); }
   revisarRejilla(p, HU);
   for (const g of gatos) if (!g.sentado || g.estado !== 'silla') L.push({ d:g.i + g.j, f:() => {
     const mov = !!(g.ruta && g.ruta.length) && !(g.espera > 0), dx = g.ti - g.tj, atras = g.ti + g.tj < -0.05, paso = mov ? Math.sin(reloj * 9 + g.k) : 0, anda = Math.abs(paso) > 0.45;
