@@ -126,7 +126,7 @@ body.plegado #vista{display:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:6}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* iconos dibujados: una hoja de 6 x 6 */
-.im{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em;background:url(../img/iconos.webp) 0 0/600% 600% no-repeat}
+.im{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em;background:url(../img/iconos.webp?v=2) 0 0/600% 600% no-repeat}
 #ascensor .im{width:76%;height:76%}
 #nav button span{height:25px}
 #nav .im{width:25px;height:25px;vertical-align:top}
