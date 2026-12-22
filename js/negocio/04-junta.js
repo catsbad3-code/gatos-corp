@@ -24,7 +24,7 @@ const NOTICIAS = {
 };
 function noticia(){
   if (!S.mk) return; const a = azar(Object.keys(NOTICIAS)), [t, dir] = azar(NOTICIAS[a]), m = S.mk[a];
-  m.tend = dir; m.tt = 20 + Math.random() * 15; m.pron = dir;
+  m.tend = Math.random() < 0.7 ? dir : [-1, 0, 1][Math.floor(Math.random() * 3)]; m.tt = 20 + Math.random() * 15; m.pron = dir;   // las noticias aciertan 7 de cada 10 veces
   S.noticias = [{ t, a, dir, dia:S.dia }].concat(S.noticias || []).slice(0, 3);
   avisar(`📰 ${t} (${a} ${dir > 0 ? '📈' : '📉'})`); if (tab === 'mer') pintarVista();
 }

@@ -5,7 +5,7 @@ function nuevaOferta(vip){
   const deps = Object.keys(DEP).filter(depAbierto); if (!deps.length) return null;
   const d = vip ? vip : azar(deps), D = DEP[d], r = ritmo(d); if (r <= 0) return null;
   const dur = vip ? 30 + Math.random() * 30 : (S.st.hechos < 10 ? 18 + Math.random() * 30 : 30 + Math.random() * 90);
-  const w = r * dur, pago = w * D.precio * (1 + 0.1 * nv('proy')) * (1.1 + Math.random() * 0.5) * (vip ? 2.2 : 1) * pagoRep();
+  const w = r * dur, pago = w * D.precio * (1 + 0.1 * nv('proy')) * (0.9 + Math.random() * 0.4) * (vip ? 2.2 : 1) * pagoRep();
   S.sig = (S.sig || 0) + 1;
   const o = { id:S.sig, dep:d, n:azar(D.trabajos), cli:vip ? '⭐ ' + azar(CLIENTES) : azar(CLIENTES), w, pago, plazo:Math.round(dur * 2.2 + 30), exp:vip ? 60 : 90, vip:!!vip };
   S.ofertas.push(o); return o;
@@ -30,6 +30,6 @@ function trabajarContratos(dt){
   });
   S.ofertas.forEach(o => o.exp -= dt); S.ofertas = S.ofertas.filter(o => o.exp > 0);
   tOferta -= dt;
-  if (tOferta <= 0){ tOferta = (S.st.hechos < 10 ? 6 + Math.random() * 6 : 12 + Math.random() * 16) * MARKETING[S.marketing].ofertas * (1.4 - S.rep / 125); if (S.ofertas.length < 4){ const o = nuevaOferta(); if (o && !(nv('secre') && S.autoAcepta)) avisar(`📩 Nueva orden: ${o.n} (${fmt(o.pago)} $BCT)`); } }
+  if (tOferta <= 0){ tOferta = (S.st.hechos < 10 ? 9 + Math.random() * 7 : 12 + Math.random() * 16) * MARKETING[S.marketing].ofertas * (1.4 - S.rep / 125); if (S.ofertas.length < 4){ const o = nuevaOferta(); if (o && !(nv('secre') && S.autoAcepta)) avisar(`📩 Nueva orden: ${o.n} (${fmt(o.pago)} $BCT)`); } }
   if (nv('secre') && S.autoAcepta) [...S.ofertas].forEach(o => aceptar(o.id, true));
 }

@@ -3,7 +3,7 @@
 let tab = 'per';
 function pintarAscensor(){
   const evP = S.evento ? DEP[S.evento.dep].p : -1;
-  $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${(abierto(k) && k >= S.vistos) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${icono(abierto(k) ? IM_PISO[PISOS[k].id] : 'candado')}</button>`).join('');
+  $('ascensor').innerHTML = PISOS.map((P0, k) => k).reverse().map(k => `<button data-piso="${k}" class="${abierto(k) ? '' : 'cerrado'} ${S.piso === k ? 'sel' : ''} ${listo(k) || k === evP ? 'nuevo' : ''}" aria-label="${PISOS[k].n}${abierto(k) ? '' : ' (cerrado)'}" title="${PISOS[k].n}">${icono(abierto(k) ? IM_PISO[PISOS[k].id] : 'candado')}</button>`).join('');
 }
 function caraCanvas(c, cv){ const g = cv.getContext('2d'); cv.width = 80; cv.height = 104; if (!hojaLista()) return; g.imageSmoothingQuality = 'high'; g.drawImage(IMG.pj, spX(c, 0) + 26, spY(c), 211, 274, 0, 0, 80, 104); }
 const caraMej = m => m.id === 'ropa' ? ropaJefe(Math.min(2, nv('ropa') + 1)) : m.id === 'escr' && !nv('ropa') ? GATO.naranjaRoto : m.pj;
@@ -20,7 +20,7 @@ function pintarVista(){
   const v = $('vista'), p = S.piso;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('sel', b.dataset.tab === tab));
   if (tab === 'per'){
-    if (!abierto(p)){ v.innerHTML = `<div class="titulo"><b>🔒 ${PISOS[p].n}</b></div><p style="margin:0;color:var(--tenue)">Este piso se abre cuando la empresa gane ${fmt(PISOS[p].abre)} $BCT en total. Firma contratos y haz crecer los pisos de abajo.</p>`; return; }
+    if (!abierto(p)){ v.innerHTML = `<div class="titulo"><b>🔒 ${PISOS[p].n}</b><span class="chip">${fmt(PISOS[p].precio)} $BCT</span></div><p style="margin:0;color:var(--tenue)">Este piso hay que comprarlo. Necesitas que la empresa gane ${fmt(PISOS[p].abre)} $BCT en total${p >= 2 ? ` y tener ${PISOS[previoDe(p)].n}` : ''}. Luego lo compras con el botón del piso.</p>`; return; }
     const lista = MEJ.filter(m => m.p === p);
     v.innerHTML = `<div class="titulo"><b>Equipo · ${nombrePiso(p)}</b><div class="cuanto">${[1, 10, 'max'].map(c => `<button data-cuanto="${c}" class="${S.cuanto === c ? 'sel' : ''}">${c === 'max' ? 'Máx' : 'x' + c}</button>`).join('')}</div></div>
       <div class="mejoras" style="--n:${Math.min(3, lista.length)}">${lista.map(m => { const n = nv(m.id), sig = HITOS.find(h => h > n), ant = [0, ...HITOS].filter(h => h <= n).pop();
@@ -98,14 +98,23 @@ function pintarVista(){
   }
   actualizar();
 }
+// el próximo piso para comprar (el sótano cuenta si aún no lo tienes)
+const siguientePiso = () => { const k = PISOS.findIndex((x, i) => i >= 2 && !abierto(i)); return !abierto(0) && (k < 0 || listo(0)) ? 0 : k; };
+const cerradoK = () => [S.piso, listo(S.piso), S.bct >= PISOS[S.piso].precio, Math.floor(S.total / Math.max(1, PISOS[S.piso].abre) * 20)].join('|');
+function textoCerrado(p){
+  const P0 = PISOS[p], prev = previoDe(p), falta = Math.max(0, P0.abre - S.total);
+  const req = !abierto(prev) ? `Primero compra <b>${PISOS[prev].n}</b>.` : falta > 0 ? `La empresa tiene que ganar <b>${fmt(P0.abre)} $BCT</b> en total (faltan ${fmt(falta)}).` : '✅ Ya cumples lo necesario.';
+  return `<b>🔒 ${P0.n}</b><p style="margin:0 0 6px">${req}</p><div class="barra"><i id="cerrB"></i></div>
+    <button class="ok" data-comprar-piso="${p}" style="margin-top:8px;width:100%" ${listo(p) && S.bct >= P0.precio ? '' : 'disabled'}>Comprar el piso · ${fmt(P0.precio)} $BCT</button>`;
+}
 function pintarPiso(){
   const p = S.piso, cerr = $('cerrado');
-  if (!abierto(p)){ cerr.style.display = 'block'; cerr.innerHTML = `<b>🔒 ${PISOS[p].n}</b><p style="margin:0 0 8px">Se abre cuando la empresa gane <b>${fmt(PISOS[p].abre)} $BCT</b> en total.</p><div class="barra"><i id="cerrB"></i></div>`; } else cerr.style.display = 'none';
+  if (!abierto(p)){ cerr.style.display = 'block'; cerr.innerHTML = textoCerrado(p); pintarPiso.k = cerradoK(); } else cerr.style.display = 'none';
   $('bRem').style.display = abierto(p) ? '' : 'none';
   $('nombrePiso').textContent = nombrePiso(p);
-  const sig = PISOS.findIndex((x, k) => !abierto(k));
+  const sig = siguientePiso();
   $('prox').style.display = sig >= 0 && abierto(p) ? 'block' : 'none';
-  if (sig >= 0) $('prox').innerHTML = `<div class="fila"><span>${icono(IM_PISO[PISOS[sig].id])} Próximo: ${PISOS[sig].n}</span></div><div class="barra"><i id="proxB"></i></div>`;
+  if (sig >= 0) $('prox').innerHTML = `<div class="fila"><span>${icono(IM_PISO[PISOS[sig].id])} Próximo: ${PISOS[sig].n}</span></div><div class="barra"><i id="proxB"></i></div><small id="proxT" style="display:block"></small>`;
   pintarAscensor(); pintarVista();
 }
 function estadoPiso(){
@@ -143,9 +152,10 @@ function actualizar(){
   document.querySelectorAll('[data-dia]').forEach(e => e.textContent = tiempo(DIA - S.diaT)); document.querySelectorAll('[data-diab]').forEach(e => e.style.width = S.diaT / DIA * 100 + '%');
   document.querySelectorAll('[data-cobrar]').forEach(b => { const m = mision(+b.dataset.cobrar); b.disabled = m.v < m.meta; });
   actualizarEscuela();
-  const sig = PISOS.findIndex((x, k) => !abierto(k));
-  if (sig >= 0 && $('proxB')) $('proxB').style.width = Math.min(100, S.total / PISOS[sig].abre * 100) + '%';
-  if ($('cerrB')) $('cerrB').style.width = Math.min(100, S.total / PISOS[S.piso].abre * 100) + '%';
+  const sig = siguientePiso();
+  if (sig >= 0 && $('proxB')){ const P0 = PISOS[sig], ok = S.total >= P0.abre; $('proxB').style.width = Math.min(100, ok ? S.bct / P0.precio * 100 : S.total / P0.abre * 100) + '%'; $('proxT').textContent = ok ? (S.bct >= P0.precio ? `🔓 ¡Ya puedes comprarlo! (${fmt(P0.precio)})` : `Ahorra ${fmt(P0.precio)} para comprarlo`) : `Gana ${fmt(P0.abre)} en total`; }
+  if ($('cerrB')) $('cerrB').style.width = Math.min(100, S.total / Math.max(1, PISOS[S.piso].abre) * 100) + '%';
+  if (!abierto(S.piso) && pintarPiso.k !== cerradoK()){ $('cerrado').innerHTML = textoCerrado(S.piso); pintarPiso.k = cerradoK(); }
   if (tab === 'mer' && S.mk && actualizar.mk !== S.mk.ATUN.h.length + '|' + S.mk.ATUN.p){ actualizar.mk = S.mk.ATUN.h.length + '|' + S.mk.ATUN.p;
     Object.keys(ACTIVOS).forEach(k => { const c = cambio(k), col = c >= 0 ? '#2f9a4d' : '#d04a5e'; const e1 = document.querySelector(`[data-mkp="${k}"]`); if (e1) e1.textContent = S.mk[k].p.toFixed(2).replace('.', ',');
       const e2 = document.querySelector(`[data-mkc="${k}"]`); if (e2){ e2.textContent = `${c >= 0 ? '+' : ''}${c.toFixed(1).replace('.', ',')}%`; e2.style.color = c >= 0 ? 'var(--verde2)' : '#d04a5e'; }

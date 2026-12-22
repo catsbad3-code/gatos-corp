@@ -1,15 +1,15 @@
 // Gatos Corp · Pisos, departamentos, empleados y mejoras
 // ---------- datos ----------
 const PISOS = [
-  { id:'sotano',  n:'Sótano',               ico:'🧹', abre:0 },
-  { id:'oficina', n:'Sala de trading',      ico:'📈', abre:0 },
-  { id:'escuela', n:'Escuela',              ico:'🎓', abre:1200 },
-  { id:'cafe',    n:'Cocina y comedor',     ico:'🍳', abre:4000 },
-  { id:'enfer',   n:'Enfermería',           ico:'🏥', abre:15000 },
-  { id:'juntas',  n:'Sala de análisis',     ico:'📊', abre:40000 },
-  { id:'server',  n:'Algoritmos',           ico:'🗄️', abre:120000 },
-  { id:'ejec',    n:'Fondos de inversión',  ico:'👔', abre:450000 },
-  { id:'azotea',  n:'Azotea',               ico:'☀️', abre:2000000 },
+  { id:'sotano',  n:'Sótano',               ico:'🧹', abre:0,       precio:300 },
+  { id:'oficina', n:'Sala de trading',      ico:'📈', abre:0,       precio:0 },
+  { id:'escuela', n:'Escuela',              ico:'🎓', abre:1500,    precio:1200 },
+  { id:'cafe',    n:'Cocina y comedor',     ico:'🍳', abre:5000,    precio:4000 },
+  { id:'enfer',   n:'Enfermería',           ico:'🏥', abre:18000,   precio:12000 },
+  { id:'juntas',  n:'Sala de análisis',     ico:'📊', abre:50000,   precio:35000 },
+  { id:'server',  n:'Algoritmos',           ico:'🗄️', abre:150000,  precio:100000 },
+  { id:'ejec',    n:'Fondos de inversión',  ico:'👔', abre:500000,  precio:350000 },
+  { id:'azotea',  n:'Azotea',               ico:'☀️', abre:2000000, precio:1200000 },
 ];
 const PI = Object.fromEntries(PISOS.map((p, k) => [p.id, k]));   // número de cada piso por su nombre
 // departamentos que atienden órdenes de clientes (y cobran comisión)
@@ -68,7 +68,7 @@ const nvVacio = () => Object.fromEntries(MEJ.map(m => [m.id, 0]));
 const remVacio = () => ({ sotano:0, oficina:0, escuela:0, cafe:0, enfer:0, juntas:0, server:0, ejec:0, azotea:0 });
 const nuevo = () => ({ rem:remVacio(), bct:25, total:0, nv:nvVacio(), piso:1, vistos:2, acc:0, mh:[],
   st:{ hechos:0, aceptados:0, nominas:0, eventos:0, bolsa:0, ganado:0, mejorDia:0, ops:0, mejorOp:0, sinHambre:0 },
-  ofertas:[], activos:[], dia:1, diaT:0, hoy:{ in:0, out:0 }, ayer:null, deuda:0, impagos:0, aumentos:{ ofi:0, srv:0, eje:0 }, enf:{}, hambre:0, comidos:0, comidaHoy:0, pausas:'normales', pos:{}, mk:null, ver:9, alumnos:[],
+  ofertas:[], activos:[], dia:1, diaT:0, hoy:{ in:0, out:0 }, ayer:null, deuda:0, impagos:0, aumentos:{ ofi:0, srv:0, eje:0 }, enf:{}, hambre:0, comidos:0, comidaHoy:0, pausas:'normales', pos:{}, mk:null, ver:10, alumnos:[], pisos:['oficina'], tuto:0,
   animo:0, pend:null, efectos:[], rep:50, horario:'normal', marketing:'nada', prestamo:null, imp:null, ganImp:0, estrellas:{ ofi:0, srv:0, eje:0 }, premio:0, autoAcepta:true, media:0, cuanto:1, last:Date.now() });
 let S = nuevo();
 try {
@@ -80,4 +80,7 @@ if ((S.ver || 0) < 6){ S.ver = 6; S.mh = []; S.nv.escr = Math.max(2, S.nv.escr |
 if ((S.ver || 0) < 7){ S.ver = 7; S.nv.amp = 3; S.nv.mueble = 1; }   // partidas viejas ya tienen la oficina grande
 if ((S.ver || 0) < 8){ S.ver = 8; if (S.piso >= PI.escuela) S.piso++; if (S.vistos > PI.escuela) S.vistos++; }   // la escuela se metió entre la oficina y la cocina
 if ((S.ver || 0) < 9){ S.ver = 9; const a = S.nv.amp; S.nv.arreglo = a >= 2 ? 6 : a ? 3 : 0; S.nv.ropa = Math.min(2, a); }   // quien ya creció no vuelve al cuarto en ruinas
+// los pisos ahora se compran: quien ya los tenía abiertos los conserva y no repite el tutorial
+if ((S.ver || 0) < 10){ S.ver = 10; S.pisos = PISOS.filter(x => S.total >= x.abre && x.id !== 'sotano' || x.id === 'oficina' || x.id === 'sotano' && (S.nv.limp > 0 || S.total > 300)).map(x => x.id); S.tuto = S.total > 300 ? 99 : 0; }
+if (!Array.isArray(S.pisos)) S.pisos = ['oficina'];
 const save = () => { S.last = Date.now(); try { localStorage.setItem('gatoscorp-v3', JSON.stringify(S)); } catch (e) {} };

@@ -63,6 +63,14 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
   #aviso{left:30%}
 }
 .barra.mal i{background:#e0566a}
+/* tutorial */
+#tuto{position:absolute;left:8px;bottom:58px;width:min(58%,270px);padding:6px 9px;font-size:12px;display:none;z-index:3;background:#fffbe8}
+#tuto p{margin:3px 0 0;line-height:1.3}
+#tuto .fila{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#tuto button{font-size:11px;padding:2px 7px;border-radius:8px;border:1.5px solid var(--borde);background:#fff;color:var(--tenue)}
+.guia{animation:guia 1s infinite;position:relative;z-index:2;outline:3px solid #ff8a3d;outline-offset:-3px}
+@keyframes guia{50%{box-shadow:0 0 0 4px #ff8a3d,0 0 14px 4px #ff8a3daa}}
+#cerrado .ok{font-size:14px}
 /* menú plegable: el cuarto ocupa más pantalla */
 #bMenu{position:absolute;right:8px;bottom:10px;width:38px;height:38px;border-radius:12px;background:#fff7eaf0;border:2.5px solid var(--borde);box-shadow:0 2px 0 var(--borde);font-size:20px;font-weight:700;line-height:1;display:grid;place-items:center}
 body.plegado #vista{display:none}

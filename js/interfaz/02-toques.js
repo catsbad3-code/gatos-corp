@@ -2,7 +2,9 @@
 // ---------- toques ----------
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.piso !== undefined){ S.piso = +d.piso; if (abierto(S.piso)) S.vistos = Math.max(S.vistos, S.piso + 1); armarGatos(); pintarPiso(); }
+  if (d.piso !== undefined){ S.piso = +d.piso; armarGatos(); pintarPiso(); }
+  else if (d.comprarPiso !== undefined){ comprarPiso(+d.comprarPiso); }
+  else if (d.tutoSaltar){ saltarTutorial(); }
   else if (d.tab){ tab = d.tab; plegar(false); pintarVista(); }
   else if (d.cuanto){ S.cuanto = d.cuanto === 'max' ? 'max' : +d.cuanto; pintarVista(); }
   else if (d.comprar){ const m = M[d.comprar], k = cuantos(m), c = costeDe(m, k), antes = hitos(nv(m.id));
